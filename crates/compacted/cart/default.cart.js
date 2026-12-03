@@ -2,7 +2,9 @@
 // Remix me: change anything, press Run. The year is in Y; README.md lists every field.
 // Draw: cls pset pget line rect rectfill circ circfill print textw
 // Input: btn btnp (0 ← 1 → 2 ↑ 3 ↓ 4 Z 5 X)   Time: t() frame
-// Sound: beep play (once) · music(tracks, step) loops, music() stops; heard after the Sound button
+// Sound: beep play (once) · music(tracks, step) loops, music() stops; heard after the Sound button.
+//   Arena plays under the opening and the end, Highway under the year; the fine print drops the
+//   music. Each screen marks its arrival with an effect (SOUND, below).
 
 const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 const MONTH = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER',
@@ -206,9 +208,77 @@ function derive() {
   };
 }
 
+// ---------------------------------------------------------------- sound
+
+// Two 80s-rock themes as 8-bar loops. A part is [pitch, steps] pairs; pitch is semitones from
+// middle C, null rests. Power chords are a root and a fifth on two square voices.
+const r = null;
+const seq = parts => parts.flatMap(([n, len]) => [n === r ? r : [n, len * 0.9], ...new Array(len - 1).fill(r)]);
+const eight = x => [x, r, x, r, x, r, x, r, x, r, x, r, x, r, x, r];
+function band(roots, lead, chord, kick, fill, bpm, loud) {
+  const bars = roots.length, hat = [0, 0.3];
+  const drum = (bar, last) => roots.flatMap((_, i) => (i === bars - 1 ? last : bar));
+  return [[
+    { wave: 'square', volume: 0.07 * loud, notes: seq(lead) },
+    { wave: 'square', volume: 0.028, notes: roots.flatMap(n => chord.map(g => (g ? [n + 12, g] : r))) },
+    { wave: 'square', volume: 0.022, notes: roots.flatMap(n => chord.map(g => (g ? [n + 19, g] : r))) },
+    { wave: 'triangle', volume: 0.14, notes: roots.flatMap(n => eight([n, 0.7])) },
+    { wave: 'triangle', volume: 0.18, notes: drum(kick, kick) },
+    { wave: 'noise', volume: 0.1, notes: drum([r, r, r, r, [0, 0.8], r, r, r, r, r, r, r, [0, 0.8], r, r, r], fill) },
+    { wave: 'noise', volume: 0.04, notes: roots.flatMap(() => eight(hat)) },
+  ], 60 / bpm / 4];
+}
+const ROLL = [r, r, r, r, [0, 0.8], r, r, r, r, r, r, r, [0, 0.5], [0, 0.5], [0, 0.5], [0, 0.5]];
+const THEMES = {
+  // An anthem in E: I, bVII, IV, I, then bVI, bVII back home. Big held chords.
+  arena: () => band([-20, -22, -15, -20, -20, -22, -24, -22], [
+    [16, 3], [16, 1], [18, 2], [20, 4], [18, 2], [16, 4],
+    [14, 2], [18, 2], [21, 4], [23, 2], [21, 2], [18, 4],
+    [13, 3], [16, 1], [21, 4], [20, 2], [18, 2], [16, 4],
+    [20, 6], [18, 2], [16, 8],
+    [16, 3], [16, 1], [18, 2], [20, 4], [18, 2], [16, 4],
+    [14, 2], [18, 2], [21, 4], [23, 2], [21, 2], [18, 4],
+    [16, 2], [19, 2], [24, 4], [23, 4], [21, 4],
+    [21, 2], [23, 2], [26, 4], [28, 8],
+  ], [3, r, r, 1, r, r, 2, r, 4, r, r, r, 1, r, 2, r],
+  [-29, r, r, r, r, r, r, r, -29, r, -29, r, r, r, r, r], ROLL, 128, 1),
+  // A road song in A: palm-muted eighths under a pentatonic riff, a V turnaround at the end.
+  highway: () => band([-15, -15, -19, -17, -15, -15, -22, -20], [
+    [21, 2], [19, 2], [16, 2], [19, 2], [21, 4], [r, 4],
+    [r, 4], [16, 2], [14, 2], [12, 2], [14, 2], [9, 4],
+    [21, 4], [17, 2], [16, 2], [17, 8],
+    [19, 4], [21, 2], [23, 2], [26, 8],
+    [21, 2], [19, 2], [16, 2], [19, 2], [21, 4], [r, 4],
+    [r, 4], [16, 2], [14, 2], [12, 2], [14, 2], [9, 4],
+    [21, 2], [18, 2], [14, 4], [18, 8],
+    [16, 2], [20, 2], [23, 4], [r, 8],
+  ], eight(0.5), [-29, r, r, r, r, r, -29, r, -29, r, r, r, r, r, r, r], ROLL, 152, 0.85),
+};
+
+// Which theme plays under a screen (null: none), and the effect that marks arriving there.
+// Screens not named here are the year: Highway under them, a page-turn blip on arrival.
+const SOUND = {
+  title: ['arena', () => {}],
+  clubs: ['highway', () => play([12, 16, 19, 24], 0.07, 'triangle')],
+  standouts: ['highway', () => play([9, 16, 21, [28, 3], r, r], 0.07)],
+  receipts: [r, turn],
+  coverage: [r, turn],
+  end: ['arena', () => play([4, 11, [16, 6], r, r, r, r, r], 0.07, 'sawtooth')],
+};
+function turn() { beep(7 + (S % 12) * 2, 0.08, 'square', 0.08); }
+const soundOf = s => SOUND[s.name] || ['highway', turn];
+
+let tune;
+// music() makes the whole loop, so call it only when the theme changes.
+function theme(name) {
+  if (name === tune) return;
+  tune = name;
+  if (name) music(...THEMES[name]()); else music();
+}
+
 // ---------------------------------------------------------------- scenes
 
-let S = 0, f = 0, wipe = 0, jingled = false;
+let S = 0, f = 0, wipe = 0;
 let scenes;
 
 function _init() {
@@ -218,21 +288,19 @@ function _init() {
   const out = Array.isArray(Y.left_out) ? Y.left_out : [];
   scenes = [title, months, farther, calendar, records, written, subagents, juggle, skillset, primetime, github,
     clubs, standouts, crew, models, receipts, coverage, end].filter(s => !(s.part && out.includes(s.part)) && (!s.when || s.when()));
+  theme(soundOf(scenes[0])[0]);
 }
 
 function go(n) {
   n = mid(0, n, scenes.length - 1);
   if (n === S) return;
   S = n; f = 0; wipe = 8;
-  beep(7 + (S % 12) * 2, 0.08);
-  if (scenes[S] === clubs) play([12, 16, 19, 24], 0.07, 'triangle');
+  const [name, arrive] = soundOf(scenes[S]);
+  theme(name);
+  arrive();
 }
 
 function _update() {
-  if (!jingled && (btnp(0) || btnp(1) || btnp(4) || btnp(5))) {
-    jingled = true;
-    play([4, 4, 4, null, 4, 4, 4, null, 4, 7, 0, 2, 4], 0.11);
-  }
   if (btnp(1) || btnp(4)) go(S + 1);
   if (btnp(0)) go(S - 1);
   if (btnp(5) && S === scenes.length - 1) go(0);

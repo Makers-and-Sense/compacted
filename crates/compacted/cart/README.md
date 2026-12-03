@@ -38,6 +38,18 @@ music([
 
 Call `music` at the top of the cart or in `_init()`. Call it again to replace the score, not on each frame. A loop can be up to 60 seconds and a `beep` or `play` up to 5; longer ones stop the cart with an error. Sound plays only after the viewer presses **Sound**, so a cart must also work silent. For a complete example, paste [Night Shift](night-shift.music.js) below an existing cart's code.
 
+The default cart has two 80s-rock themes, made by `band()` in `THEMES`, and a `SOUND` table that names the music and arrival effect of each screen:
+
+| Screens | Music | Effect on arriving |
+|---|---|---|
+| The title | Arena: an anthem in E at 128 BPM | none |
+| The year: months to models | Highway: a road song in A at 152 BPM | a page-turn blip |
+| Clubs, What stood out | Highway | a fanfare instead of the blip |
+| Receipts, Coverage | none: the music drops out for the fine print | a page-turn blip |
+| The end | Arena again | a closing chord |
+
+The cart calls `music` only when the theme changes, so a page turn within a phase keeps the loop going. Pressing **Sound** starts the current screen's theme; pressing it again silences the music and effects.
+
 ## `Y`, the year
 
 `Y` is the year, frozen. It is the only data a cart ever sees: totals and short lists, no session IDs, prompts, paths or project names. Its schema is `compacted.year/1`, defined by `CartYear` in [`../src/cart.rs`](../src/cart.rs); fields are only ever added. [`fixtures/year.json`](fixtures/year.json) is a real example.
