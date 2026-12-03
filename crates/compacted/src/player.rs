@@ -303,7 +303,23 @@ mod tests {
         ] {
             y.skills.insert(name.into(), (first.into(), n));
         }
-        y.localize(&[]);
+        // A commit at UTC beside each prompt places it at UTC, so the fixture is the same in
+        // every time zone the tests run in.
+        let mut zones: Vec<(i64, i32)> = [
+            "2026-03-01T10:00:00Z",
+            "2026-03-02T10:00:00Z",
+            "2026-11-20T23:00:00Z",
+        ]
+        .iter()
+        .map(|t| {
+            (
+                chrono::DateTime::parse_from_rfc3339(t).unwrap().timestamp(),
+                0,
+            )
+        })
+        .collect();
+        zones.sort_unstable();
+        y.localize(&zones);
         let made = chrono::DateTime::parse_from_rfc3339("2026-12-01T00:00:00Z")
             .unwrap()
             .to_utc();
