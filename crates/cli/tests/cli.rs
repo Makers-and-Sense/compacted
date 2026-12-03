@@ -458,10 +458,29 @@ fn compacted_writes_one_private_offline_page_for_the_year_only() {
     // authored at +00:00, so they stay at 00:00 (Sunday slot 144, Wednesday slot 48). The four
     // February prompts have none and use the computer's zone, Tokyo here: Sunday 09:00.
     let slots = &y.hour_of_week;
+    // Windows ignores TZ, so there the February prompts use the machine's own zone.
+    let february = if cfg!(windows) {
+        use chrono::{Datelike, Offset, TimeZone, Timelike};
+        let utc = chrono::DateTime::parse_from_rfc3339("2026-02-01T00:00:00Z")
+            .unwrap()
+            .naive_utc();
+        let local = utc
+            + chrono::Duration::seconds(
+                chrono::Local
+                    .offset_from_utc_datetime(&utc)
+                    .fix()
+                    .local_minus_utc()
+                    .into(),
+            );
+        local.weekday().num_days_from_monday() as usize * 24 + local.hour() as usize
+    } else {
+        153
+    };
     assert_eq!(
-        (slots.len(), slots[144], slots[48], slots[153]),
-        (168, 2, 2, 4)
+        (slots.len(), slots[144], slots[48]),
+        (168, 2 + 4 * usize::from(february == 144) as u64, 2)
     );
+    assert_eq!(slots[february], if february == 144 { 6 } else { 4 });
     assert_eq!(y.placed_by_commit, 0.5);
     // Day grid: 365 days, three of them active (February 1, March 1, April 1).
     assert_eq!((y.tokens.by_day.len(), y.prompt_days), (365, 3));

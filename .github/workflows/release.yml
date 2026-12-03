@@ -19,7 +19,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: darwin-arm64, os: macos-15, target: aarch64-apple-darwin }
+          - { name: darwin-arm64, os: macos-15-intel, target: aarch64-apple-darwin, cross: true }
           - { name: darwin-x64, os: macos-15-intel, target: x86_64-apple-darwin }
           - { name: linux-x64, os: ubuntu-24.04, target: x86_64-unknown-linux-musl }
           - { name: linux-arm64, os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl }
@@ -43,8 +43,8 @@ jobs:
         shell: bash
         run: |
           bin=target/${{ matrix.target }}/release/compacted${{ matrix.exe }}
-          "$bin" --version
-          "$bin" --help
+          # A cross-built binary cannot run on this runner; it is smoke-tested after release.
+          if [ "${{ matrix.cross }}" != "true" ]; then "$bin" --version; "$bin" --help; fi
           mkdir -p dist && cp "$bin" dist/compacted-${{ matrix.name }}${{ matrix.exe }}
       - uses: actions/upload-artifact@v4
         with:
