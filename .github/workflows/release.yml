@@ -84,5 +84,5 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#v}"
           node npm/build.mjs "$version" dist npm-out
-          for p in npm-out/compacted-*; do npm publish "$p" --access public; done
-          npm publish npm-out/compacted --access public
+          for p in ./npm-out/compacted-*; do npm publish "$p" --access public; done
+          npm publish ./npm-out/compacted --access public
