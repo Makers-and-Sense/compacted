@@ -142,6 +142,30 @@ fn transcript_roots(home: &Path, backups: &[PathBuf], tool: &str) -> (PathBuf, V
     (base, roots)
 }
 
+/// Claude Code stores that Claude.app's Cowork (local agent mode) keeps, one per session:
+/// `Claude/local-agent-mode-sessions/<org>/<user>/<session>/.claude/projects` in the app's data
+/// folder on macOS, Windows and Linux. Their transcripts are Claude Code's own. Directory
+/// symlinks are not followed.
+fn cowork_roots(home: &Path) -> Result<Vec<PathBuf>, ParseError> {
+    let mut dirs = vec![desktop::app_data(home).join("Claude/local-agent-mode-sessions")];
+    for _ in 0..3 {
+        let mut next = Vec::new();
+        for d in dirs {
+            for e in children(&d)? {
+                if e.file_type()?.is_dir() {
+                    next.push(e.path());
+                }
+            }
+        }
+        dirs = next;
+    }
+    Ok(dirs
+        .into_iter()
+        .map(|d| d.join(".claude/projects"))
+        .filter(|p| p.is_dir() && !p.is_symlink() && p.parent().is_some_and(|c| !c.is_symlink()))
+        .collect())
+}
+
 fn claude_ledgers(base: &Path, backups: &[PathBuf]) -> Result<Vec<PathBuf>, ParseError> {
     let mut ledgers = vec![];
     let native = base.join("history.jsonl");
@@ -189,7 +213,10 @@ pub fn discover_with(
         if !at(tool) {
             continue;
         }
-        let (base, roots) = transcript_roots(&home, &backups, tool);
+        let (base, mut roots) = transcript_roots(&home, &backups, tool);
+        if tool == "claude" {
+            roots.extend(cowork_roots(&home)?);
+        }
         let live = roots[0].clone();
         let mut groups = BTreeMap::<std::ffi::OsString, Vec<PathBuf>>::new();
         let mut aliases = BTreeMap::<std::ffi::OsString, Vec<PathBuf>>::new();

@@ -41,7 +41,7 @@ It reads only the stores below. A missing store is normal. It does not search th
 | Agent | Where |
 | --- | --- |
 | Pi | `~/.pi/agent/sessions` (or `$PI_CODING_AGENT_DIR`) |
-| Claude Code | `~/.claude/projects` and `~/.claude/history.jsonl` (or `$CLAUDE_CONFIG_DIR`); also `cleanupPeriodDays` from `settings.json` |
+| Claude Code | `~/.claude/projects` and `~/.claude/history.jsonl` (or `$CLAUDE_CONFIG_DIR`), which Claude.app's Code tab writes too; Cowork's sessions in Claude.app's `local-agent-mode-sessions` folder; also `cleanupPeriodDays` from `settings.json` |
 | Codex | `~/.codex/sessions`, `archived_sessions` and the Desktop thread databases (or `$CODEX_HOME`) |
 | OpenCode | `$XDG_DATA_HOME/opencode` (default `~/.local/share/opencode`) |
 | Cursor | Cursor's `User/globalStorage/state.vscdb` and `~/.cursor/projects` agent transcripts |
@@ -54,6 +54,9 @@ It reads only the stores below. A missing store is normal. It does not search th
 | Antigravity | `~/.gemini/antigravity-cli/brain` |
 
 It also reads copies of Pi, Claude Code, Codex and OpenCode history in `~/.agent-session-backups/raw/<device>/`. A session and its backup count once.
+
+App folders are `~/Library/Application Support` on macOS, `%APPDATA%` on Windows and `$XDG_CONFIG_HOME` (default `~/.config`) on Linux. Chats in Claude.app and ChatGPT.app are kept by their services, not on your computer, so they are not counted.
+
 
 A session counts when it has at least two prompts from you. Subagent sessions, scripted sessions and repeated template prompts are left out.
 

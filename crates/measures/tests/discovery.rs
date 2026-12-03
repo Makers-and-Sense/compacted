@@ -34,6 +34,7 @@ impl Home {
                 "CODEX_HOME",
                 "XDG_DATA_HOME",
                 "XDG_CONFIG_HOME",
+                "APPDATA",
             ] {
                 std::env::remove_var(name);
             }
@@ -54,6 +55,7 @@ fn discover(skip: &[&str], projects: &[&str]) -> Corpus {
 #[test]
 fn discovery() {
     every_tool_reconciles_backups_and_applies_opt_outs();
+    claude_app_code_and_cowork_sessions_count();
     real_cli_input_survives_template_filtering_but_counts_once();
     prompt_words_rank_only_selected_and_corroborated_typed_prose();
 }
@@ -359,6 +361,91 @@ fn every_tool_reconciles_backups_and_applies_opt_outs() {
     let projects = discover(&[], &["/work/private"]);
     assert_eq!(projects.sessions().len(), 8);
     assert!(!projects.sessions().iter().any(|s| s.harness == "pi"));
+}
+
+/// Claude.app's Code tab writes Claude Code's own store with the entrypoint `claude-desktop`;
+/// Cowork keeps one Claude Code store per session in the app's data folder, with the entrypoint
+/// `local-agent`. Both are people at work, not scripts. A symlinked Cowork session is not
+/// followed.
+fn claude_app_code_and_cowork_sessions_count() {
+    let home = Home::new("claude-app");
+    let home = &home.0;
+    let write = |p: &str, rows: &[Value]| {
+        let path = home.join(p);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(
+            path,
+            rows.iter().map(|v| format!("{v}\n")).collect::<String>(),
+        )
+        .unwrap();
+    };
+    let user = |id: &str, entry: &str, n: u32, text: &str| {
+        json!({"type":"user","sessionId":id,"uuid":format!("{id}-{n}"),"timestamp":format!("2026-01-05T09:0{n}:00Z"),
+            "entrypoint":entry,"userType":"external","cwd":"/work/public","message":{"role":"user","content":text}})
+    };
+    write(
+        ".claude/projects/p/desk.jsonl",
+        &[
+            user("desk", "claude-desktop", 1, "plan the release"),
+            user("desk", "claude-desktop", 2, "ship it"),
+        ],
+    );
+    // The app's data folder on macOS, Windows and Linux; discovery reads this platform's.
+    for base in ["Library/Application Support", "AppData/Roaming", ".config"] {
+        write(
+            &format!(
+                "{base}/Claude/local-agent-mode-sessions/org/user/local_a/.claude/projects/-sessions-x/cw.jsonl"
+            ),
+            &[
+                user("cw", "local-agent", 1, "sort my inbox"),
+                user("cw", "local-agent", 2, "and draft replies"),
+            ],
+        );
+    }
+    let corpus = discover(&[], &[]);
+    let ids: BTreeSet<_> = corpus
+        .sessions()
+        .iter()
+        .map(|s| (s.id.as_str(), s.harness))
+        .collect();
+    assert_eq!(
+        ids,
+        BTreeSet::from([("cw", "claude-code"), ("desk", "claude-code")])
+    );
+    assert!(
+        corpus
+            .sessions()
+            .iter()
+            .all(|s| s.turns.iter().filter(|t| t.text.is_some()).count() == 2)
+    );
+    // Skipping Claude Code skips Cowork too: they are one store format.
+    assert!(discover(&["claude"], &[]).sessions().is_empty());
+    #[cfg(unix)]
+    {
+        let outside = home.join("outside/.claude/projects/-sessions-y");
+        fs::create_dir_all(&outside).unwrap();
+        fs::write(
+            outside.join("ln.jsonl"),
+            [
+                user("ln", "local-agent", 1, "one"),
+                user("ln", "local-agent", 2, "two"),
+            ]
+            .iter()
+            .map(|v| format!("{v}\n"))
+            .collect::<String>(),
+        )
+        .unwrap();
+        for base in ["Library/Application Support", ".config"] {
+            std::os::unix::fs::symlink(
+                home.join("outside"),
+                home.join(format!(
+                    "{base}/Claude/local-agent-mode-sessions/org/user/local_ln"
+                )),
+            )
+            .unwrap();
+        }
+        assert!(!discover(&[], &[]).sessions().iter().any(|s| s.id == "ln"));
+    }
 }
 
 fn real_cli_input_survives_template_filtering_but_counts_once() {
