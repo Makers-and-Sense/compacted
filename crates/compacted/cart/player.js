@@ -5,15 +5,53 @@
 // A page without #player-config mounts the player later: window.compactedPlayer.mount(config).
 // mount returns the player's API for the page's own scripts (see the end of start). Each
 // time a cart starts, the player fires 'compacted-cart' on document.
+// window.compactedPlayer.label(screen, cart) draws a cart's label, as Save cart does, for a
+// page to show carts as carts: screen is the 256×144 palette indices or an image of the screen.
 'use strict';
 (() => {
 const $ = id => document.getElementById(id);
 const block = id => ($(id) ? $(id).textContent : '');
+const W = 256, H = 144;
+const PAL = ['#000000', '#1d2b53', '#7e2553', '#008751', '#ab5236', '#5f574f', '#c2c3c7', '#fff1e8',
+  '#ff004d', '#ffa300', '#ffec27', '#00e436', '#29adff', '#83769c', '#ff77a8', '#ffccaa'];
+const MAKER = 'compacted.dev';
+// A saved cart is a 320×420 label: a cartridge with the screen, the name, the author and
+// "remix of" its parent on it.
+const CW = 320, CH = 420;
+function drawLabel(g, screen, cart) {
+  g.fillStyle = '#0f1020'; g.fillRect(0, 0, CW, CH);
+  g.fillStyle = '#3a3b5c';
+  g.beginPath(); g.roundRect(8, 8, CW - 16, CH - 16, [10, 10, 10, 40]); g.fill();
+  g.fillStyle = '#2a2b45';
+  for (let i = 0; i < 7; i++) g.fillRect(40 + i * 36, 18, 20, 6);
+  g.fillStyle = '#fff1e8'; g.fillRect(22, 40, CW - 44, 292);
+  g.fillStyle = '#7e2553'; g.fillRect(22, 40, CW - 44, 26);
+  g.fillStyle = '#ffec27'; g.font = 'bold 15px ui-monospace, Menlo, monospace'; g.textBaseline = 'middle';
+  g.fillText('COMPACTED', 32, 54);
+  if (screen instanceof Uint8Array) {
+    const shot = g.createImageData(W, H);
+    const rgb = PAL.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
+    for (let i = 0; i < screen.length; i++) {
+      const c = rgb[screen[i] & 15];
+      shot.data.set([c[0], c[1], c[2], 255], i * 4);
+    }
+    g.putImageData(shot, 32, 76);
+  } else {
+    g.imageSmoothingEnabled = false;
+    g.drawImage(screen, 32, 76, W, H);
+  }
+  g.fillStyle = '#1d2b53'; g.font = 'bold 16px ui-monospace, Menlo, monospace';
+  g.fillText(cart.name.slice(0, 26), 32, 240);
+  g.font = '13px ui-monospace, Menlo, monospace'; g.fillStyle = '#5f574f';
+  g.fillText('by ' + cart.author.slice(0, 32), 32, 262);
+  const parent = cart.forked_from[cart.forked_from.length - 1];
+  if (parent) g.fillText(('remix of ' + parent.name).slice(0, 31), 32, 282);
+  g.fillStyle = '#7e2553';
+  g.fillText(MAKER, 32, 314);
+  g.fillStyle = '#c2c3c7'; g.font = '12px ui-monospace, Menlo, monospace';
+  g.fillText('drop me on a Compacted player', 46, 362);
+}
 const start = config => {
-  const W = 256, H = 144;
-  const PAL = ['#000000', '#1d2b53', '#7e2553', '#008751', '#ab5236', '#5f574f', '#c2c3c7', '#fff1e8',
-    '#ff004d', '#ffa300', '#ffec27', '#00e436', '#29adff', '#83769c', '#ff77a8', '#ffccaa'];
-  const MAKER = 'compacted.dev';
   const DEFAULT = { name: 'Compacted', author: MAKER, forked_from: [], code: block('cart-default') };
 
   function say(s) { $('msg').textContent = s; }
@@ -404,7 +442,6 @@ const start = config => {
   // The cart is an image: a label with the screen on it, and the cart's code, name and credits
   // hidden in the low two bits of each pixel's red, green and blue.
   const MAGIC = 'CMPCT1';
-  const CW = 320, CH = 420;
 
   async function deflate(bytes) {
     return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
@@ -413,40 +450,11 @@ const start = config => {
     return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
   }
 
-  function drawLabel(g, fb) {
-    g.fillStyle = '#0f1020'; g.fillRect(0, 0, CW, CH);
-    g.fillStyle = '#3a3b5c';
-    g.beginPath(); g.roundRect(8, 8, CW - 16, CH - 16, [10, 10, 10, 40]); g.fill();
-    g.fillStyle = '#2a2b45';
-    for (let i = 0; i < 7; i++) g.fillRect(40 + i * 36, 18, 20, 6);
-    g.fillStyle = '#fff1e8'; g.fillRect(22, 40, CW - 44, 292);
-    g.fillStyle = '#7e2553'; g.fillRect(22, 40, CW - 44, 26);
-    g.fillStyle = '#ffec27'; g.font = 'bold 15px ui-monospace, Menlo, monospace'; g.textBaseline = 'middle';
-    g.fillText('COMPACTED', 32, 54);
-    const shot = g.createImageData(W, H);
-    const rgb = PAL.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
-    for (let i = 0; i < fb.length; i++) {
-      const c = rgb[fb[i]];
-      shot.data.set([c[0], c[1], c[2], 255], i * 4);
-    }
-    g.putImageData(shot, 32, 76);
-    g.fillStyle = '#1d2b53'; g.font = 'bold 16px ui-monospace, Menlo, monospace';
-    g.fillText(cart.name.slice(0, 26), 32, 240);
-    g.font = '13px ui-monospace, Menlo, monospace'; g.fillStyle = '#5f574f';
-    g.fillText('by ' + cart.author.slice(0, 32), 32, 262);
-    const parent = cart.forked_from[cart.forked_from.length - 1];
-    if (parent) g.fillText(('remix of ' + parent.name).slice(0, 31), 32, 282);
-    g.fillStyle = '#7e2553';
-    g.fillText(MAKER, 32, 314);
-    g.fillStyle = '#c2c3c7'; g.font = '12px ui-monospace, Menlo, monospace';
-    g.fillText('drop me on a Compacted player', 46, 362);
-  }
-
   async function encodeCart(fb) {
     const c = document.createElement('canvas');
     c.width = CW; c.height = CH;
     const g = c.getContext('2d', { willReadFrequently: true });
-    drawLabel(g, fb);
+    drawLabel(g, fb, cart);
     const meta = { name: cart.name, author: cart.author, forked_from: cart.forked_from, code: cart.code };
     const body = await deflate(new TextEncoder().encode(JSON.stringify(meta)));
     const bytes = new Uint8Array(MAGIC.length + 4 + body.length);
@@ -591,6 +599,14 @@ const start = config => {
   };
 };
 let api = null;
-window.compactedPlayer = { mount: config => api || (api = start(config)) };
+window.compactedPlayer = {
+  mount: config => api || (api = start(config)),
+  label(screen, cart) {
+    const c = document.createElement('canvas');
+    c.width = CW; c.height = CH;
+    drawLabel(c.getContext('2d'), screen, { name: String(cart.name), author: String(cart.author), forked_from: Array.isArray(cart.forked_from) ? cart.forked_from : [] });
+    return c;
+  },
+};
 if ($('player-config')) window.compactedPlayer.mount(JSON.parse(block('player-config')));
 })();
