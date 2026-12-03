@@ -103,7 +103,7 @@ The harness runs the runtime and the default cart without a browser on 25 years:
 - The player's own CSP has `frame-src 'none'`, so the frame itself cannot be navigated anywhere, not even to the page's own site with data in the address; the request is never sent. If the frame ever loads a second document, the player stops the cart.
 - The player accepts messages only from the screen's window, checks them, and never puts cart or year data into the page as HTML.
 - Camera, microphone, location, clipboard and similar features are denied with `allow`.
-- **run the escape test**, at the bottom of the player, is a hostile cart that tries each way out and shows the result, including calling compacted.dev's API and sending the top page to `/me`. Last it navigates its own screen away with your token count in the address (on compacted.dev to `/screen?leak=…`, from a file on disk to another site), and the player stops it.
+- [`escape-test.cart.js`](escape-test.cart.js) is a hostile cart that tries each way out and shows the result: paste it into **Remix this cart** and press Run. It tries everything, including calling compacted.dev's API and sending the top page to `/me`. Last it navigates its own screen away with your token count in the address (on compacted.dev to `/screen?leak=…`, from a file on disk to another site), and the player stops it.
 
 On compacted.dev the screen is the same `about:srcdoc` frame. It loads the runtime from `/static/runtime.js` and its own policy names only that file and `blob:` as scripts, with `connect-src 'none'` and images only from `data:` and `blob:`, so it reaches neither the site nor anywhere else. The page around it, whose policy the screen inherits, allows no frames.
 

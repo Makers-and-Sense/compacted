@@ -21,7 +21,6 @@ button:hover, label.btn:hover, button:focus-visible, label.btn:focus-within { bo
 button:focus-visible, label.btn:focus-within, a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 button.primary { background: #7e2553; border-color: var(--pink); }
 button[aria-pressed="true"] { background: #008751; border-color: #00e436; }
-button.link { background: none; border: 0; padding: 0; color: var(--dim); text-decoration: underline; font-size: inherit; }
 input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .keys { color: var(--dim); font-size: 13px; margin: 0; }
 .msg { min-height: 1.4em; color: var(--gold); margin: 6px 0; }

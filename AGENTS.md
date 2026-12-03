@@ -101,4 +101,4 @@ A page plays carts written by strangers on someone's own year. These rules keep 
 - A cart sees only `Y`. Never add session IDs, prompts, paths or project names to `CartYear`.
 - The local editor listens on `127.0.0.1` only, under a random path, and accepts writes only with its own `X-Compacted` header and `Host`.
 
-The **run the escape test** link at the bottom of the player runs `escape-test.cart.js`, a hostile cart that tries each way out. Run it after any change to the player or runtime; every attempt must fail.
+`escape-test.cart.js` is a hostile cart that tries each way out: paste it into **Remix this cart** and press Run. Run it after any change to the player or runtime; every attempt must fail.

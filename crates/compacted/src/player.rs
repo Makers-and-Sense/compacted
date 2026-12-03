@@ -7,14 +7,12 @@ use serde::{Deserialize, Serialize};
 
 /// The console runtime. It runs inside the sandboxed screen frame, never in the player.
 pub const RUNTIME_JS: &str = include_str!("../cart/runtime.js");
-/// The trusted player around the screen. Reads `#player-config`, `#cart-default`,
-/// `#cart-escape` and, in the local file, `#cart-runtime`.
+/// The trusted player around the screen. Reads `#player-config`, `#cart-default` and, in the
+/// local file, `#cart-runtime`.
 pub const PLAYER_JS: &str = include_str!("../cart/player.js");
 pub const PLAYER_CSS: &str = include_str!("../cart/player.css");
 /// The cart a year plays when no other cart is chosen.
 pub const DEFAULT_CART_JS: &str = include_str!("../cart/default.cart.js");
-/// A hostile cart that tries every way out of the console and reports what was blocked.
-pub const ESCAPE_TEST_CART_JS: &str = include_str!("../cart/escape-test.cart.js");
 
 /// An invented `compacted.year/1` for `@sample`: what compacted.dev plays carts on.
 pub const SAMPLE_YEAR_JSON: &str = include_str!("../cart/sample-year.json");
@@ -185,7 +183,6 @@ fn offline(
         ("%%PLAYER_CONFIG%%", &config),
         ("%%RUNTIME_JS%%", RUNTIME_JS),
         ("%%DEFAULT_CART_JS%%", DEFAULT_CART_JS),
-        ("%%ESCAPE_TEST_CART_JS%%", ESCAPE_TEST_CART_JS),
         ("%%PLAYER_JS%%", PLAYER_JS),
         ("%%COMPACTED_DATA%%", data),
     ];
@@ -232,12 +229,7 @@ pub fn hosted_player(
         .split_once("</main>")
         .expect("player.html closes its main");
     let mut out = String::with_capacity(
-        body.len()
-            + lead.len()
-            + extra.len()
-            + DEFAULT_CART_JS.len()
-            + ESCAPE_TEST_CART_JS.len()
-            + 32_768,
+        body.len() + lead.len() + extra.len() + DEFAULT_CART_JS.len() + 32_768,
     );
     out.push_str(top);
     out.push_str("<main>");
@@ -258,14 +250,9 @@ pub fn hosted_player(
         })?);
         out.push_str("</script>\n");
     }
-    for (id, src) in [
-        ("cart-default", DEFAULT_CART_JS),
-        ("cart-escape", ESCAPE_TEST_CART_JS),
-    ] {
-        out.push_str(&format!(r#"<script type="text/plain" id="{id}">"#));
-        out.push_str(src);
-        out.push_str("</script>\n");
-    }
+    out.push_str(r#"<script type="text/plain" id="cart-default">"#);
+    out.push_str(DEFAULT_CART_JS);
+    out.push_str("</script>\n");
     Ok(out)
 }
 
@@ -405,7 +392,6 @@ mod tests {
             ("runtime.js", RUNTIME_JS),
             ("player.js", PLAYER_JS),
             ("default.cart.js", DEFAULT_CART_JS),
-            ("escape-test.cart.js", ESCAPE_TEST_CART_JS),
         ] {
             let lower = src.to_lowercase();
             assert!(
@@ -459,7 +445,7 @@ mod tests {
         );
         assert_eq!(config["cart"]["code"], cart.code.as_str());
         assert!(!html.contains("</script><b>") && !html.contains("<hi>"));
-        assert!(html.contains("<p>extra</p></main>") && html.contains(r#"id="cart-escape""#));
+        assert!(html.contains("<p>extra</p></main>") && html.contains(r#"id="cart-default""#));
         assert!(
             !html.contains("<script>")
                 && !html.contains("<style>")

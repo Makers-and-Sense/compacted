@@ -1,7 +1,7 @@
 // The Compacted player: trusted code around an untrusted cart. It runs the cart in a sandboxed
 // screen frame, shows the credits, and saves and loads carts and years. Its settings come from
 // <script type="application/json" id="player-config">; the cart sources from text/plain blocks
-// #cart-default and #cart-escape, and in srcdoc mode the console runtime from #cart-runtime.
+// #cart-default, and in srcdoc mode the console runtime from #cart-runtime.
 // A page without #player-config mounts the player later: window.compactedPlayer.mount(config).
 // mount returns the player's API for the page's own scripts (see the end of start). Each
 // time a cart starts, the player fires 'compacted-cart' on document.
@@ -15,7 +15,6 @@ const start = config => {
     '#ff004d', '#ffa300', '#ffec27', '#00e436', '#29adff', '#83769c', '#ff77a8', '#ffccaa'];
   const MAKER = 'compacted.dev';
   const DEFAULT = { name: 'Compacted', author: MAKER, forked_from: [], code: block('cart-default') };
-  const ESCAPE = { name: 'Escape test', author: MAKER, forked_from: [], code: block('cart-escape') };
 
   function say(s) { $('msg').textContent = s; }
 
@@ -558,7 +557,6 @@ const start = config => {
     if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); document.execCommand('insertText', false, '  '); }
   });
   $('default').onclick = () => play(DEFAULT);
-  $('escape').onclick = () => play(ESCAPE);
   $('save').onclick = async () => {
     try {
       const blob = await encodeCart(await snap());
