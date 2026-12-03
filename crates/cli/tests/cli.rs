@@ -68,6 +68,7 @@ fn compacted_fits_a_light_year() {
         .current_dir(&home.0)
         .args(["w.html", "--year", "2026", "--no-git"])
         .env("HOME", &home.0)
+        .env("USERPROFILE", &home.0)
         .env_remove("PI_CODING_AGENT_DIR")
         .env_remove("CLAUDE_CONFIG_DIR")
         .env_remove("CODEX_HOME")
@@ -84,6 +85,7 @@ fn compacted_fits_a_light_year() {
         .current_dir(&home.0)
         .args(["t.html", "--year", "2026", "--exclude-tool", "typo"])
         .env("HOME", &home.0)
+        .env("USERPROFILE", &home.0)
         .output()
         .unwrap();
     assert!(!typo.status.success() && !home.0.join("t.html").exists());
@@ -139,6 +141,7 @@ fn compacted_marks_claude_code_history_that_may_be_pruned() {
             .current_dir(&home.0)
             .args(["w.html", "--year", "2026", "--no-git"])
             .env("HOME", &home.0)
+            .env("USERPROFILE", &home.0)
             .env_remove("PI_CODING_AGENT_DIR")
             .env_remove("CLAUDE_CONFIG_DIR")
             .env_remove("CODEX_HOME")
@@ -212,6 +215,7 @@ fn compacted_writes_one_private_offline_page_for_the_year_only() {
             .current_dir(&repo)
             .args(args)
             .env("HOME", &home.0)
+            .env("USERPROFILE", &home.0)
             .env("GIT_CONFIG_NOSYSTEM", "1")
             .env("GIT_AUTHOR_DATE", date)
             .env("GIT_COMMITTER_DATE", date)
@@ -266,6 +270,7 @@ fn compacted_writes_one_private_offline_page_for_the_year_only() {
             .current_dir(&home.0)
             .args(args)
             .env("HOME", &home.0)
+            .env("USERPROFILE", &home.0)
             .env("TZ", "Asia/Tokyo")
             .env("GIT_CONFIG_NOSYSTEM", "1")
             .env_remove("PI_CODING_AGENT_DIR")
@@ -581,6 +586,7 @@ fn compacted_registers_sessions_only_on_request_and_never_with_a_draft() {
             .current_dir(&home.0)
             .args(args)
             .env("HOME", &home.0)
+            .env("USERPROFILE", &home.0)
             .env_remove("PI_CODING_AGENT_DIR")
             .env_remove("CLAUDE_CONFIG_DIR")
             .env_remove("CODEX_HOME")
@@ -768,6 +774,7 @@ fn compacted_editor_previews_the_cart_and_sends_only_what_is_kept() {
     let env = |c: &mut Command| {
         c.current_dir(&home.0)
             .env("HOME", &home.0)
+            .env("USERPROFILE", &home.0)
             .env_remove("PI_CODING_AGENT_DIR")
             .env_remove("CLAUDE_CONFIG_DIR")
             .env_remove("CODEX_HOME")
@@ -941,6 +948,7 @@ fn compacted_reads_an_explicit_selection_and_keeps_pi_parent_aliases() {
             .current_dir(&home.0)
             .args(["selection.json", &page, "--year", "2026", "--no-git"])
             .env("HOME", &home.0)
+            .env("USERPROFILE", &home.0)
             .output()
             .unwrap();
         assert!(
