@@ -1,0 +1,10 @@
+{"type":"session_meta","payload":{"id":"templates","originator":"codex_cli_rs","source":"cli"}}
+{"type":"event_msg","payload":{"type":"user_message","message":"Run pipeline 100 with the supplied settings for this deterministic regression fixture and keep the recorded output."}}
+{"type":"response_item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"Template-derived reply"}]}}
+{"type":"event_msg","payload":{"type":"user_message","message":"Run pipeline 101 with the supplied settings for this deterministic regression fixture and keep the recorded output."}}
+{"type":"event_msg","payload":{"type":"user_message","message":"Run pipeline 102 with the supplied settings for this deterministic regression fixture and keep the recorded output."}}
+{"type":"event_msg","payload":{"type":"user_message","message":"Run pipeline 103 with the supplied settings for this deterministic regression fixture and keep the recorded output."}}
+{"type":"event_msg","payload":{"type":"user_message","message":"hi"}}
+{"type":"event_msg","payload":{"type":"user_message","message":"hi"}}
+{"type":"event_msg","payload":{"type":"user_message","message":"hi"}}
+{"type":"event_msg","payload":{"type":"user_message","message":"hi"}}

@@ -1,0 +1,21 @@
+[package]
+name = "compacted-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+compacted = { path = "../compacted" }
+chrono = { version = "=0.4.45", default-features = false, features = ["std", "clock"] }
+crossterm = "=0.28.1"
+# ureq's wire tracing must not log bearer tokens or evidence.
+log = { version = "0.4", features = ["max_level_off"] }
+measures = { path = "../measures" }
+serde.workspace = true
+serde_json.workspace = true
+ureq = { version = "=3.1.4", default-features = false, features = ["rustls"] }
+uuid = { version = "=1.29.3", features = ["v4"] }
+
+[[bin]]
+name = "compacted"
+path = "src/main.rs"

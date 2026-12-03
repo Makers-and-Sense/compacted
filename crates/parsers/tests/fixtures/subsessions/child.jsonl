@@ -1,0 +1,2 @@
+{"type":"session","version":3,"id":"pi-child","timestamp":"2026-01-01T00:02:00.000Z","cwd":"/fixture/project"}
+{"type":"message","id":"child-msg","parentId":null,"timestamp":"2026-01-01T00:02:01.000Z","message":{"role":"user","content":[{"type":"text","text":"child instructions"}]}}

@@ -1,0 +1,4 @@
+{"type":"session","version":3,"id":"fork","timestamp":"2026-02-04T01:00:00Z","cwd":"/fixture/retained-fork","parentSession":"fork-parent.jsonl"}
+{"type":"message","id":"111111aa","parentId":null,"timestamp":"2026-02-04T00:00:01Z","message":{"role":"user","content":[{"type":"text","text":"hi"}]}}
+{"type":"message","id":"222222bb","parentId":"111111aa","timestamp":"2026-02-04T00:00:02Z","message":{"role":"assistant","provider":"fixture","model":"parent-m","usage":{"input":12,"output":3},"content":[]}}
+{"type":"message","id":"333333cc","parentId":"222222bb","timestamp":"2026-02-04T01:01:00Z","message":{"role":"user","content":[{"type":"text","text":"tell me a joke"}]}}

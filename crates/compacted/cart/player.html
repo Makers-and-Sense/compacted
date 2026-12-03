@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- The player is trusted; carts are not. frame-src 'none' also stops the screen frame from
+     being navigated anywhere: the cart runs in an about:srcdoc document that cannot leave, from a
+     blob: script. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; style-src 'unsafe-inline'; img-src data: blob:; frame-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex">
+<title>Compacted</title>
+<style>%%PLAYER_CSS%%</style>
+</head>
+<body>
+<header class="top"><b>COMPACTED</b><span id="frame-title"></span></header>
+<main>
+  <p class="intro" id="frame-intro" hidden></p>
+  <div class="bezel">
+    <div class="screen" id="screen-box"></div>
+    <div class="label">
+      <span class="name">▶ <b id="cart-name"></b> by <span id="cart-author"></span></span>
+      <span id="cart-lineage"></span>
+    </div>
+  </div>
+  <div class="controls">
+    <button type="button" id="play" class="primary" aria-pressed="false">▶ Play my year</button>
+    <button type="button" id="sound" aria-pressed="false">♫ Sound</button>
+    <button type="button" id="restart">↻ Restart</button>
+    <button type="button" id="numbers" aria-expanded="false" aria-controls="numbers-view">≡ The real numbers</button>
+    <button type="button" id="edit">✎ Remix this cart</button>
+    <button type="button" id="save">⇩ Save cart</button>
+    <label class="btn">⇧ Load cart<input type="file" id="load-cart" accept="image/png"></label>
+    <label class="btn">⇧ Load year<input type="file" id="load-year" accept=".html,.json,text/html,application/json"></label>
+    <button type="button" id="default" hidden>Default cart</button>
+  </div>
+  <p class="keys">← → or Z/X to play · on touch, tap the sides or swipe · drop a cart PNG or a year here</p>
+  <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  <section class="editor" id="editor" hidden aria-label="Remix this cart">
+    <div class="row">
+      <input id="ed-name" placeholder="Cart name" maxlength="60" aria-label="Cart name">
+      <input id="ed-author" placeholder="Your name or @handle" maxlength="60" aria-label="Your name or handle">
+      <button type="button" id="run" class="primary">▶ Run (Ctrl+Enter)</button>
+    </div>
+    <textarea id="code" spellcheck="false" aria-label="Cart code"></textarea>
+    <p class="hint">The cart sees only <code>Y</code>, your year's numbers. It has no network, no storage, no popups and cannot leave its screen.</p>
+  </section>
+  <section class="numbers" id="numbers-view" hidden aria-label="Your year, the real numbers"></section>
+  <p class="trust" id="frame-trust" hidden></p>
+</main>
+<footer>Compacted by <a href="https://makersandsense.com" rel="noopener">Makers &amp; Sense</a> · make yours at <a href="https://compacted.dev" rel="noopener">compacted.dev</a> · carts are self-reported art, not verified numbers · <button type="button" class="link" id="escape">run the escape test</button></footer>
+<script type="application/json" id="player-config">%%PLAYER_CONFIG%%</script>
+<script type="text/plain" id="cart-runtime">%%RUNTIME_JS%%</script>
+<script type="text/plain" id="cart-default">%%DEFAULT_CART_JS%%</script>
+<script type="text/plain" id="cart-escape">%%ESCAPE_TEST_CART_JS%%</script>
+<script>%%PLAYER_JS%%</script>
+%%COMPACTED_DATA%%</body>
+</html>

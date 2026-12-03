@@ -1,0 +1,11 @@
+{"type":"session_meta","payload":{"id":"notification","source":"cli","originator":"codex_cli_rs"}}
+{"type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"<subagent_notification>\n{\"agent_path\":\"fixture\",\"status\":\"shutdown\"}\n</subagent_notification>"}]}}
+{"type":"session_meta","payload":{"id":"interruption","source":"cli","originator":"codex_cli_rs"}}
+{"type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"<turn_aborted>\nThe previous turn was interrupted on purpose.\n</turn_aborted>"}]}}
+{"type":"session_meta","payload":{"id":"shell-only","source":"cli","originator":"codex_cli_rs"}}
+{"type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"<user_shell_command>\n<command>\nfalse\n</command>\n<result>\nExit code: 1\nDuration: 0.0001 seconds\nOutput:\n\n</result>\n</user_shell_command>"}]}}
+{"type":"session_meta","payload":{"id":"mixed","source":"cli","originator":"codex_cli_rs"}}
+{"type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"<turn_aborted>\nGenerated notice.\n</turn_aborted>"},{"type":"input_text","text":"tell me a joke"},{"type":"input_text","text":"<subagent_notification>\n{\"agent_path\":\"fixture\",\"status\":\"shutdown\"}\n</subagent_notification>"}]}}
+{"type":"session_meta","payload":{"id":"actual-user","source":"cli","originator":"codex_cli_rs"}}
+{"type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"<subagent_notification>\n{\"agent_path\":\"fixture\",\"status\":\"shutdown\"}\n</subagent_notification>"}]}}
+{"type":"event_msg","payload":{"type":"user_message","message":"<turn_aborted>\nExplain this tag.\n</turn_aborted>"}}

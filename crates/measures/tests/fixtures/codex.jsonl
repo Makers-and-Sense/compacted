@@ -1,0 +1,14 @@
+{"type":"session_meta","payload":{"id":"beta","source":"cli","cwd":"/fixture/beta"}}
+{"timestamp":"2026-02-02T00:00:00Z","type":"event_msg","payload":{"type":"user_message","message":"hi"}}
+{"timestamp":"2026-02-02T00:00:01Z","type":"turn_context","payload":{"model":"fixture/codex"}}
+{"timestamp":"2026-02-02T00:00:02Z","type":"response_item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"Synthetic reply"}]}}
+{"timestamp":"2026-02-02T00:00:03Z","type":"response_item","payload":{"type":"custom_tool_call","name":"apply_patch","call_id":"a","input":"*** Begin Patch\n*** End Patch"}}
+{"timestamp":"2026-02-02T00:00:04Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"b","arguments":"{\"cmd\":\"echo 'check; cargo test' # ; git commit\\ncat <<'DOC'\\npytest\\nDOC\"}"}}
+{"timestamp":"2026-02-02T00:00:05Z","type":"event_msg","payload":{"type":"token_count","info":{"last_token_usage":{"input_tokens":6,"cached_input_tokens":0,"output_tokens":2}}}}
+{"timestamp":"2026-02-02T00:00:06Z","type":"event_msg","payload":{"type":"user_message","message":"What changed?"}}
+{"type":"session_meta","payload":{"id":"excluded","source":"cli","cwd":"/fixture/secret-project"}}
+{"timestamp":"2026-02-03T00:00:01Z","type":"event_msg","payload":{"type":"user_message","message":"Run the synthetic workflow with the supplied settings and record the deterministic result for the test case."}}
+{"timestamp":"2026-02-03T00:00:02Z","type":"event_msg","payload":{"type":"user_message","message":"Run the synthetic workflow with the supplied settings and record the deterministic result for the test case."}}
+{"timestamp":"2026-02-03T00:00:03Z","type":"event_msg","payload":{"type":"user_message","message":"Run the synthetic workflow with the supplied settings and record the deterministic result for the test case."}}
+{"timestamp":"2026-02-03T00:00:04Z","type":"turn_context","payload":{"model":"private-model"}}
+{"timestamp":"2026-02-03T00:00:05Z","type":"event_msg","payload":{"type":"token_count","info":{"last_token_usage":{"input_tokens":500,"cached_input_tokens":0,"output_tokens":500}}}}

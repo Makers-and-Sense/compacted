@@ -1,0 +1,24 @@
+{"timestamp":"2026-01-03T00:00:00Z","type":"session_meta","payload":{"id":"child","source":{"subagent":{"thread_spawn":{"parent_thread_id":"cx","depth":1}}},"originator":"codex_cli_rs"}}
+{"timestamp":"2026-01-03T00:00:01Z","type":"event_msg","payload":{"type":"user_message","message":"Child instructions","images":[]}}
+{"timestamp":"2026-01-03T00:01:00Z","type":"session_meta","payload":{"id":"exec","source":"exec","originator":"codex_cli_rs"}}
+{"timestamp":"2026-01-03T00:01:01Z","type":"event_msg","payload":{"type":"user_message","message":"Automation","images":[]}}
+{"timestamp":"2026-01-03T00:02:00Z","type":"session_meta","payload":{"id":"sdk","source":{"custom":"sdk"},"originator":"codex_sdk_ts"}}
+{"timestamp":"2026-01-03T00:02:01Z","type":"event_msg","payload":{"type":"user_message","message":"SDK task","images":[]}}
+{"timestamp":"2026-01-03T00:03:00Z","type":"session_meta","payload":{"id":"cx","source":"cli","originator":"codex_cli_rs","creator_account_id":"cx-fixture","cwd":"/fixture/codex-project"}}
+{"timestamp":"2026-01-03T00:03:01Z","type":"turn_context","payload":{"model":"fixture-model"}}
+{"timestamp":"2026-01-03T00:03:02Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"hi"}]}}
+{"timestamp":"2026-01-03T00:03:02Z","type":"event_msg","payload":{"type":"user_message","message":"hi","images":[]}}
+{"timestamp":"2026-01-03T00:03:02Z","type":"response_item","payload":{"type":"message","role":"assistant","content":[{"type":"output_text","text":"Response"}]}}
+{"timestamp":"2026-01-03T00:03:02Z","type":"event_msg","payload":{"type":"user_message","message":"hi","images":[]}}
+{"timestamp":"2026-01-03T00:03:04Z","type":"response_item","payload":{"type":"function_call","name":"exec_command","arguments":"{\"cmd\":\"cargo test\"}","call_id":"call_1"}}
+{"timestamp":"2026-01-03T00:03:05Z","type":"response_item","payload":{"type":"function_call_output","call_id":"call_1","output":{"exit_code":0,"output":"passed"}}}
+{"timestamp":"2026-01-03T00:03:06Z","type":"event_msg","payload":{"type":"token_count","info":{"last_token_usage":{"input_tokens":20,"cached_input_tokens":13,"output_tokens":6},"total_token_usage":{"input_tokens":200,"cached_input_tokens":130,"output_tokens":60}}}}
+{"timestamp":"2026-01-03T00:03:06Z","type":"event_msg","payload":{"type":"token_count","info":{"last_token_usage":{"input_tokens":20,"cached_input_tokens":13,"output_tokens":6},"total_token_usage":{"input_tokens":200,"cached_input_tokens":130,"output_tokens":60}}}}
+{"timestamp":"2026-01-03T00:03:07Z","type":"event_msg","payload":{"type":"turn_aborted","reason":"interrupted"}}
+{"timestamp":"2026-01-03T00:04:00Z","type":"session_meta","payload":{"id":"fallback","source":"vscode","originator":"codex_vscode"}}
+{"timestamp":"2026-01-03T00:04:01Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"<environment_context>Injected environment</environment_context>"}]}}
+{"timestamp":"2026-01-03T00:04:02Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"# AGENTS.md instructions\n\n<INSTRUCTIONS>\nIgnore the literal </INSTRUCTIONS> in this example.\n</INSTRUCTIONS>"},{"type":"input_text","text":"tell me a joke"}]}}
+{"timestamp":"2026-01-03T00:05:00Z","type":"session_meta","payload":{"id":"setup-only","source":"cli","originator":"codex_cli_rs"}}
+{"timestamp":"2026-01-03T00:05:01Z","type":"response_item","payload":{"type":"message","role":"user","content":[{"type":"input_text","text":"# AGENTS.md instructions for /fixture/project\n\n<INSTRUCTIONS>\nExample containing </INSTRUCTIONS> in the file body.\nStill injected.\n</INSTRUCTIONS>"}]}}
+{"timestamp":"2026-01-03T00:06:00Z","type":"session_meta","payload":{"id":"attachment","source":"cli","originator":"codex_cli_rs"}}
+{"timestamp":"2026-01-03T00:06:01Z","type":"event_msg","payload":{"type":"user_message","message":"","file_ids":["fixture-image"]}}

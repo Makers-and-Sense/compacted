@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Edit your Compacted year · on this computer</title><style>:root{--red:#b3262b;--green:#27496d;--gold:#a8730f;--ink:#2b2118;--muted:#6b5b4b;--cloth:#f3ead6;--paper:#fbf6ea}
+*{box-sizing:border-box}
+html{background:var(--cloth)}
+body{margin:0;min-height:100vh;background:repeating-linear-gradient(0deg,#0000 0 3px,#7a5c3414 3px 4px) var(--cloth);color:var(--ink);font:18px/1.55 Georgia,"Iowan Old Style",Palatino,serif}
+a{color:var(--green)}
+code{font:600 .9em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+h1,h2{font-family:"Cooper Black","Cooper Std",Rockwell,Georgia,serif;font-weight:700;line-height:1.15;margin:.2em 0 .4em}
+h1{font-size:clamp(2rem,5vw,3.4rem)}
+.kicker{font:700 .8rem ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin:0}
+button,.btn{font:700 15px Georgia,serif;padding:9px 16px;border-radius:999px;border:2px solid var(--green);background:var(--paper);color:var(--green);cursor:pointer;text-decoration:none;display:inline-block}
+button.primary{background:var(--red);border-color:var(--red);color:#fff;font-size:17px;padding:12px 26px}
+button:disabled{opacity:.6;cursor:wait}
+.editor{display:grid;grid-template-columns:minmax(320px,440px) 1fr;gap:24px;max-width:none;align-items:start}
+.side{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;background:var(--paper);border:3px dashed var(--green);border-radius:8px;padding:20px 22px}
+.side h1{font-size:2rem}
+.field{display:block;border:0;padding:0;margin:0 0 20px}
+.field>span,.field legend{display:flex;justify-content:space-between;font-weight:700;margin-bottom:6px}
+textarea{width:100%;font:16px/1.45 Georgia,serif;padding:10px;border:2px solid #cdbf9f;border-radius:6px;background:#fff;color:var(--ink)}
+.hint{font-size:.9rem;color:var(--muted);margin:0 0 8px}
+.parts{list-style:none;padding:0;margin:0}
+.parts li{padding:8px 0;border-top:1px dashed #cdbf9f}
+.parts label{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.parts label span{display:flex;flex-direction:column}
+.parts small{color:var(--muted)}
+.parts li.off label b,.parts li.off label small{opacity:.5;text-decoration:line-through}
+.actions{display:flex;align-items:center;gap:14px;position:sticky;bottom:-20px;background:var(--paper);padding:12px 0}
+.status{color:var(--muted);font-size:.95rem}
+.preview{width:100%;height:calc(100vh - 100px);border:0;border-radius:8px;box-shadow:0 6px 24px #0003;background:var(--cloth)}
+@media (max-width:900px){.editor{grid-template-columns:1fr}.side{position:static;max-height:none}.preview{height:80vh}
+.row{display:flex;flex-wrap:wrap;gap:8px}}
+[hidden]{display:none!important}
+.local{display:inline-block;margin:0 0 10px;padding:4px 10px;border-radius:999px;background:#e5efe6;color:#1f5c3a;font:700 .75rem ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;text-transform:uppercase}
+.done{padding:16px;border:3px dashed var(--red);border-radius:8px;margin-top:10px}
+.sendlist{margin:8px 0 12px;padding-left:20px;font-size:.95rem}
+</style></head><body>
+<main class="editor"><form class="side" autocomplete="off" onsubmit="return false">
+<p class="local">On this computer only · nothing is sent yet</p>
+<h1>Make it yours</h1>
+<p class="hint">Your year plays in the cart player beside this. Write an introduction and choose anything to leave out; parts you leave out are removed before anything is sent. Press Send when it looks right.</p>
+<label class="field"><span>Introduce your year <small class="count" data-for="intro"></small></span><textarea name="intro" rows="5" placeholder="What you built, what changed in how you work, what surprised you."></textarea></label>
+<fieldset class="field"><legend>Leave out</legend><p class="hint">Removed before sending: the preview and compacted.dev never see it.</p><ul class="parts"></ul></fieldset>
+<div class="confirm" hidden><h2>Send to <span class="where"></span>?</h2><p class="hint">It goes as a private draft that only you can open. Then you sign in with GitHub there and press Publish.</p><ul class="sendlist"></ul><p class="hint">Not sent: transcripts, prompts, code, file paths or project names.</p><div class="row"><button type="button" class="primary" data-do="really-send">Send</button><button type="button" data-do="back">Back</button></div></div>
+<div class="actions"><button type="button" class="primary" data-do="send">Send…</button><button type="button" data-do="close">Close without sending</button><span class="status" aria-live="polite"></span></div>
+<div class="done" hidden></div>
+</form><iframe class="preview" title="Preview of your year in the cart player" sandbox="allow-scripts" src="{{ROOT}}/preview"></iframe></main>
+<script type="application/json" id="editor-data">{{DATA}}</script>
+<script src="{{ROOT}}/editor.js"></script>
+</body></html>
