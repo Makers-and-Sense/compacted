@@ -6,7 +6,17 @@ In the player, **Play my year** pages through the cart every six seconds until y
 
 ## Making a cart
 
-A cart is one JavaScript file defining `_init()`, `_update()` (30 times a second) and `_draw()`. It runs on a 256×144 screen with 16 colours (0–15) and a 3×5 font. [`default.cart.js`](default.cart.js) is the default cart: copy it.
+Ask your coding agent, or do it yourself with the `compacted` command alone; no checkout needed:
+
+```sh
+npx compacted cart new my.cart.js --name "Night Shift" --author "@you"   # start from the default cart
+npx compacted cart check my.cart.js    # run it on 25 years, empty and extreme ones included
+npx compacted cart pack my.cart.js     # writes my.cart.png, the cart with its code inside
+```
+
+Drop `my.cart.png` on any Compacted player to play it on your year, or submit it at [compacted.dev/carts/new](https://compacted.dev/carts/new). `npx compacted cart unpack their.cart.png` gets a cart's code back out to remix it. [AGENTS.md](../../../AGENTS.md#remixing-a-cart) has the full guide for agents.
+
+A cart is one JavaScript file defining `_init()`, `_update()` (30 times a second) and `_draw()`, after its tags (`// name:`, `// author:`, `// remix-of: NAME by AUTHOR`). It runs on a 256×144 screen with 16 colours (0–15) and a 3×5 font.
 
 | Call | Does |
 |---|---|

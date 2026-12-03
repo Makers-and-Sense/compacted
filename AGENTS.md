@@ -33,7 +33,14 @@ To try the binary without touching your own history, point `HOME` at an empty te
 
 ## Remixing a cart
 
-A cart is one JavaScript file that defines `_init()` (once), `_update()` (30 times a second) and `_draw()` (after each update). Start from `crates/compacted/cart/default.cart.js`, or from the code in a page's **Remix this cart** editor.
+You need only the `compacted` command: `npx compacted …` works anywhere Node.js is installed. Do not clone this repository to make a cart.
+
+1. `npx compacted cart new my.cart.js --name "Night Shift" --author "@you"` writes the default cart's code to start from. To remix someone else's cart, `npx compacted cart unpack their.cart.png my.cart.js` instead.
+2. Edit `my.cart.js`. Keep its first lines, the tags: `// name: …`, `// author: …`, and one `// remix-of: NAME by AUTHOR` per cart it came from. Add yours as the newest `remix-of` when you remix someone's cart.
+3. `npx compacted cart check my.cart.js` runs it on 25 years, empty and extreme ones included, and fails on errors, blank screens, `NaN` or `undefined`, and text off the screen. Fix everything it reports.
+4. `npx compacted cart pack my.cart.js` writes `my.cart.png`: the cart, code and all, inside a cartridge image. That PNG is the deliverable. Hand it to the person; they drop it on any Compacted player to play it on their year, or submit it at https://compacted.dev/carts/new. Do not hand over the `.js` file.
+
+A cart is one JavaScript file that defines `_init()` (once), `_update()` (30 times a second) and `_draw()` (after each update).
 
 The screen is 256×144 pixels with 16 colours (0–15). A cart has no DOM, canvas, network, storage or imports; it has only these calls:
 
@@ -62,11 +69,11 @@ The font is uppercase ASCII plus `· × → ← … — ★ ♥`; anything else 
 - `Y.subagents`, `Y.parallel`, `Y.records`, `Y.receipts`, `Y.coverage`, `Y.github` (or `null`)
 - `Y.left_out`: parts the author left out; skip the screens about them
 
-Any list can be empty, any count can be zero, and fields marked "or null" can be `null`. A cart must work on a light year. `node crates/compacted/cart/check.mjs` runs the default cart on 25 years, including empty and extreme ones; copy its approach when you check a new cart, and load `cart/fixtures/year.json` in the player (**Load year**) to try a cart on a tiny year.
+Any list can be empty, any count can be zero, and fields marked "or null" can be `null`. A cart must work on a light year; `compacted cart check` tries it on light, empty and extreme years.
 
 Draw only numbers that are in `Y`. Keep the line "MAKE YOURS AT COMPACTED.DEV" on a title or end screen if there is room.
 
-A cart jam may ask for code under 4 KB (4096 bytes). That is a jam rule, not a player limit: the player accepts carts up to 200,000 characters.
+compacted.dev takes carts of up to 64 KiB of code; `cart pack` refuses bigger ones. A cart jam may ask for less, say 4 KB.
 
 ### Sound
 
@@ -83,9 +90,9 @@ music([
 ], 0.125);
 ```
 
-`crates/compacted/cart/night-shift.music.js` is a complete example: an eight-bar loop to paste below a cart's code.
+[`night-shift.music.js`](https://github.com/Makers-and-Sense/compacted/blob/main/crates/compacted/cart/night-shift.music.js) is a complete example: an eight-bar loop to paste below a cart's code.
 
-The default cart plays music too. `SOUNDTRACKS` holds five 80s-rock soundtracks, two of them holiday ones on public-domain carols, and each page load picks one at random (`pickTrack`). Each soundtrack has an `open` theme for the title and the end, and a `year` theme for the year's screens. The `SOUND` table gives each screen its theme and arrival effect. Receipts and Coverage have no music, and the clubs and standouts screens play a fanfare. The cart README's "Adding music" section has the full table. The cart calls `music` only when the theme changes. Keep that rule when you remix it: one call makes the whole loop, and the loop restarts each time `music` is called. `check.mjs` checks every soundtrack: the theme and effect for each screen, 128-step tracks, and that random picks reach all soundtracks.
+The default cart (what `cart new` writes) plays music too: `SOUNDTRACKS` holds five soundtracks and each page load picks one (`pickTrack`); the `SOUND` table gives each screen its theme and arrival effect. Call `music` only when the theme changes: one call makes the whole loop, and the loop restarts each time `music` is called.
 
 Limits: a music loop can be up to 60 seconds, and a `beep` or `play` up to 5 seconds; longer ones stop the cart with an error. The player also drops more than eight effects in one second. Sound plays only after the viewer presses **Sound**: effects before then are dropped, and the music waits. Many viewers never press it, so a cart must work silent.
 

@@ -22,6 +22,18 @@ irm https://compacted.dev/install.ps1 | iex               # Windows
 
 Builds are for macOS, Linux and Windows on x64, and macOS and Linux on arm64. The binaries are also on the [releases page](https://github.com/Makers-and-Sense/compacted/releases), with a `SHA256SUMS` file.
 
+## Remix the cart
+
+Your page plays your year as a cart, a tiny game anyone can remix. Ask your coding agent to make one: point it at [AGENTS.md](AGENTS.md#remixing-a-cart). It uses three commands and hands you one file, a `.cart.png` with the code inside:
+
+```sh
+npx compacted cart new my.cart.js     # start from the default cart
+npx compacted cart check my.cart.js   # try it on 25 years
+npx compacted cart pack my.cart.js    # → my.cart.png
+```
+
+Drop the PNG on your page to play it on your year, or submit it at [compacted.dev/carts/new](https://compacted.dev/carts/new).
+
 ## What it reads
 
 It reads only the stores below. A missing store is normal. It does not search the rest of your home folder.

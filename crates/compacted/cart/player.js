@@ -4,7 +4,8 @@
 // #cart-default, and in srcdoc mode the console runtime from #cart-runtime.
 // A page without #player-config mounts the player later: window.compactedPlayer.mount(config).
 // mount returns the player's API for the page's own scripts (see the end of start). Each
-// time a cart starts, the player fires 'compacted-cart' on document.
+// time a cart starts, the player fires 'compacted-cart' on document, and 'compacted-cart-error'
+// (detail: the message) when one fails.
 // window.compactedPlayer.label(screen, cart) draws a cart's label, as Save cart does, for a
 // page to show carts as carts: screen is the 256×144 palette indices or an image of the screen.
 'use strict';
@@ -177,6 +178,7 @@ const start = config => {
       halt();
       resetSound();
       say('Cart error: ' + m.message.slice(0, 300));
+      document.dispatchEvent(new CustomEvent('compacted-cart-error', { detail: m.message.slice(0, 300) }));
     } else if (m.type === 'input') {
       halt();
     } else if (m.type === 'music' && (m.samples === null || isSamples(m.samples, MAX_MUSIC))) {
@@ -595,6 +597,8 @@ const start = config => {
     cart: () => copy(cart),
     isDefault: () => cart === DEFAULT,
     play: m => play(checkCart(m)),
+    // The cart in a .cart.png, checked, without playing it; rejects with a reason.
+    read: file => decodeCart(file).then(copy),
     playDefault: () => play(DEFAULT),
   };
 };

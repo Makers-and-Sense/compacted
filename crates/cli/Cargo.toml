@@ -8,9 +8,11 @@ license.workspace = true
 compacted = { path = "../compacted" }
 chrono = { version = "=0.4.45", default-features = false, features = ["std", "clock"] }
 crossterm = "=0.28.1"
+flate2 = "=1.1.11"
 # ureq's wire tracing must not log bearer tokens or evidence.
 log = { version = "0.4", features = ["max_level_off"] }
 measures = { path = "../measures" }
+png = "=0.18.1"
 serde.workspace = true
 serde_json.workspace = true
 ureq = { version = "=3.1.4", default-features = false, features = ["rustls"] }

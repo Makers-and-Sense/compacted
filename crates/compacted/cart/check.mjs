@@ -1,4 +1,6 @@
 // Edge-case harness for the default cart. No dependencies: node crates/compacted/cart/check.mjs
+// With a file, it checks that cart instead (a .cart.js, or a .cart.png from compacted cart pack
+// or Save cart is not readable here: unpack it first): node crates/compacted/cart/check.mjs my.cart.js
 // Runs runtime.js and default.cart.js in a fake screen on many synthetic years, one real
 // CartYear from Rust (fixtures/year.json) and compacted.dev's sample year, visits every scene for 200 frames, and fails on any
 // exception, a blank scene, or text such as NaN, undefined or [object Object].
@@ -10,7 +12,8 @@ import vm from 'node:vm';
 const here = dirname(fileURLToPath(import.meta.url));
 const read = f => readFileSync(join(here, f), 'utf8');
 const RUNTIME = read('runtime.js');
-const CART = read('default.cart.js');
+const OWN = process.argv[2];
+const CART = OWN ? readFileSync(OWN, 'utf8') : read('default.cart.js');
 const NIGHT_SHIFT = read('night-shift.music.js');
 const FIXTURE = JSON.parse(read('fixtures/year.json'));
 const SAMPLE = JSON.parse(read('sample-year.json'));
@@ -46,7 +49,7 @@ function boot(year) {
       documentElement: { style: {} },
       body: {
         style: {},
-        appendChild: s => { vm.runInContext(blobs.get(s.src), context, { filename: 'default.cart.js' }); s.onload(); },
+        appendChild: s => { vm.runInContext(blobs.get(s.src), context, { filename: OWN || 'default.cart.js' }); s.onload(); },
       },
     },
     __said: (s, x, y, scale = 1) => {
@@ -251,6 +254,27 @@ const SKIPPED = {
 
 let failures = 0;
 const fail = (name, why) => { failures++; console.log(`  FAIL ${name}: ${why}`); };
+// Someone's own cart: on every year, 30 seconds with a key press every two, it must not fail,
+// must draw, and must print no NaN, undefined or text off the screen once a page settles.
+if (OWN) {
+  for (const [name, year] of YEARS) {
+    const s = boot(year);
+    let least = Infinity;
+    for (let k = 1; k <= 900; k++) {
+      s.sandbox.__settled = k % 60 === 59;
+      s.step();
+      if (k % 60 === 59) least = Math.min(least, s.ink());
+      if (k % 60 === 0) s.key(k % 180 === 0 ? 'z' : 'ArrowRight');
+    }
+    if (least < 40) fail(name, `a screen looks blank (${least} pixels drawn)`);
+    for (const e of s.errors()) fail(name, 'cart error: ' + e);
+    for (const p of [...new Set(s.problems)].slice(0, 5)) fail(name, p);
+    console.log(`${s.errors().length || s.problems.length || least < 40 ? 'x' : 'ok'} ${name}`);
+  }
+  if (failures) { console.log(`\n${failures} failure(s)`); process.exit(1); }
+  console.log(`\nThe cart ran on all ${YEARS.length} years.`);
+  process.exit(0);
+}
 for (const [name, year] of YEARS) {
   const bad = name.startsWith('rust fixture') ? [] : shape(FIXTURE, year);
   if (bad.length) { fail(name, bad.slice(0, 3).join('; ')); continue; }

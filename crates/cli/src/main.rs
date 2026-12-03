@@ -1,6 +1,8 @@
 //! `compacted`: a private, self-contained year-in-review page built from local history,
 //! `compacted publish` to send that year to compacted.dev for editing and sharing, and
-//! `compacted register` to register its sessions there.
+//! `compacted register` to register its sessions there, and `compacted cart` to start, pack and
+//! unpack cart PNGs.
+mod cartpng;
 mod editor;
 mod festive;
 mod git;
@@ -76,6 +78,10 @@ fn claude_keep_days() -> Option<u64> {
 const USAGE: &str = "Usage: compacted [SELECTION.json] [NEW-COMPACTED.html] [--year YYYY] [--github USERNAME]... [--no-git] [--exclude-tool NAME] [--exclude-project DIR]
        compacted publish|edit COMPACTED.html [--site URL] [--no-open] [--yes] [--leave-out PARTS]
        compacted register COMPACTED.html [--site URL] [--yes] [--no-open]
+       compacted cart new NEW.cart.js [--name NAME] [--author AUTHOR]
+       compacted cart check CART.cart.js
+       compacted cart pack CART.cart.js [NEW.cart.png] [--name NAME] [--author AUTHOR]
+       compacted cart unpack CART.cart.png [NEW.cart.js]
        compacted --version
   Writes one private, self-contained HTML page for a calendar year (default: the current UTC year):
   your year as a cart on a little game console, playable offline, with the real numbers beside it.
@@ -97,7 +103,14 @@ const USAGE: &str = "Usage: compacted [SELECTION.json] [NEW-COMPACTED.html] [--y
   register shows exactly what it would send, asks, then sends the page's registration record
   (counts and one fingerprint per session, no names) to compacted.dev, which records your GitHub
   account as the first to register those sessions. Sign in at the link it prints to confirm.
-  Without a terminal, --yes is required. --no-open prints the link instead of opening it.";
+  Without a terminal, --yes is required. --no-open prints the link instead of opening it.
+  cart new writes the default cart's code to start a remix from. cart check runs a cart on 25
+  years, empty and extreme ones included, and fails on errors, blank screens or bad text; it needs
+  Node.js (which npx already has). cart pack turns a cart's code
+  into a .cart.png, the file you drop on a player or submit at compacted.dev/carts/new; cart
+  unpack writes a .cart.png's code back out to remix it. A cart file starts with its tags:
+  // name: …, // author: … and one // remix-of: NAME by AUTHOR per cart it came from;
+  --name and --author set them.";
 
 const SITE: &str = "https://compacted.dev";
 
@@ -108,6 +121,9 @@ fn run(args: &[OsString]) -> Result<()> {
         }
         if command == "register" {
             return register(rest);
+        }
+        if command == "cart" {
+            return cart(rest);
         }
     }
     let (mut tools, mut projects) = (BTreeSet::new(), BTreeSet::new());
@@ -813,5 +829,167 @@ fn open(target: &OsStr) -> io::Result<()> {
         Ok(())
     } else {
         Err(io::Error::other("no default handler"))
+    }
+}
+
+/// `compacted cart new|pack|unpack`.
+fn cart(args: &[OsString]) -> Result<()> {
+    let (mut name, mut author, mut files) = (None, None, Vec::new());
+    let verb = args.first().and_then(|a| a.to_str()).ok_or(USAGE)?;
+    let mut it = args[1..].iter();
+    while let Some(arg) = it.next() {
+        match arg.to_str() {
+            Some("--name") => name = Some(label(it.next().ok_or(USAGE)?)?.to_owned()),
+            Some("--author") => author = Some(label(it.next().ok_or(USAGE)?)?.to_owned()),
+            Some(s) if s.starts_with('-') => return Err(USAGE.into()),
+            _ => files.push(PathBuf::from(arg)),
+        }
+    }
+    let write = |path: &Path, bytes: &[u8]| -> Result<()> {
+        let mut f = OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(path)
+            .map_err(|e| format!("Cannot write {}: {e}", path.display()))?;
+        f.write_all(bytes)?;
+        Ok(())
+    };
+    let beside = |from: &Path, ext: &str| {
+        let stem = from.file_name().and_then(OsStr::to_str).unwrap_or("cart");
+        let stem = stem
+            .strip_suffix(".cart.js")
+            .or_else(|| stem.strip_suffix(".cart.png"))
+            .or_else(|| stem.strip_suffix(".js"))
+            .or_else(|| stem.strip_suffix(".png"))
+            .unwrap_or(stem);
+        from.with_file_name(format!("{stem}{ext}"))
+    };
+    match (verb, files.as_slice()) {
+        ("new", [out]) => {
+            let name = name.unwrap_or_else(|| "My remix".into());
+            let author = author.unwrap_or_else(|| "you".into());
+            let credits = [compacted::player::Credit {
+                name: "Compacted".into(),
+                author: "compacted.dev".into(),
+            }];
+            let code =
+                cartpng::tagged(&name, &author, &credits, compacted::player::DEFAULT_CART_JS);
+            write(out, code.as_bytes())?;
+            println!(
+                "Wrote {}: the default cart, ready to remix. Change it, then: compacted cart pack {}",
+                out.display(),
+                out.display()
+            );
+        }
+        ("check", [src]) => return check_cart(src),
+        ("pack", [src, rest @ ..]) if rest.len() <= 1 => {
+            let text = fs::read_to_string(src)
+                .map_err(|e| format!("Cannot read {}: {e}", src.display()))?;
+            let (tags, _) = cartpng::tags(&text);
+            let name = name.or(tags.name).ok_or(
+                "Give the cart a name: a // name: line at the top of the file, or --name.",
+            )?;
+            let author = author.or(tags.author).ok_or(
+                "Give the cart an author: a // author: line at the top of the file, or --author.",
+            )?;
+            let c = cartpng::Cart {
+                code: cartpng::tagged(&name, &author, &tags.remix_of, &text),
+                name,
+                author,
+                forked_from: tags.remix_of,
+            };
+            let png = cartpng::encode(&c)?;
+            let out = rest
+                .first()
+                .cloned()
+                .unwrap_or_else(|| beside(src, ".cart.png"));
+            write(&out, &png)?;
+            println!(
+                "Wrote {}: \"{}\" by {}. Drop it on any Compacted player to play it, or submit it at {SITE}/carts/new.",
+                out.display(),
+                c.name,
+                c.author
+            );
+        }
+        ("unpack", [src, rest @ ..]) if rest.len() <= 1 => {
+            let bytes = fs::read(src).map_err(|e| format!("Cannot read {}: {e}", src.display()))?;
+            let c = cartpng::decode(&bytes)?;
+            let out = rest
+                .first()
+                .cloned()
+                .unwrap_or_else(|| beside(src, ".cart.js"));
+            write(
+                &out,
+                cartpng::tagged(&c.name, &c.author, &c.forked_from, &c.code).as_bytes(),
+            )?;
+            println!("Wrote {}: \"{}\" by {}.", out.display(), c.name, c.author);
+        }
+        _ => return Err(USAGE.into()),
+    }
+    Ok(())
+}
+
+/// The cart check harness and what it reads, as shipped in this binary.
+const CHECK_FILES: &[(&str, &str)] = &[
+    ("check.mjs", include_str!("../../compacted/cart/check.mjs")),
+    (
+        "runtime.js",
+        include_str!("../../compacted/cart/runtime.js"),
+    ),
+    (
+        "default.cart.js",
+        include_str!("../../compacted/cart/default.cart.js"),
+    ),
+    (
+        "night-shift.music.js",
+        include_str!("../../compacted/cart/night-shift.music.js"),
+    ),
+    (
+        "sample-year.json",
+        include_str!("../../compacted/cart/sample-year.json"),
+    ),
+    (
+        "fixtures/year.json",
+        include_str!("../../compacted/cart/fixtures/year.json"),
+    ),
+    (
+        "fixtures/hidden-year.json",
+        include_str!("../../compacted/cart/fixtures/hidden-year.json"),
+    ),
+];
+
+/// `compacted cart check`: run the cart on every test year with Node.js.
+fn check_cart(src: &Path) -> Result<()> {
+    let code =
+        fs::read_to_string(src).map_err(|e| format!("Cannot read {}: {e}", src.display()))?;
+    let (tags, _) = cartpng::tags(&code);
+    let c = cartpng::Cart {
+        name: tags.name.clone().unwrap_or_else(|| "unnamed".into()),
+        author: tags.author.clone().unwrap_or_else(|| "unknown".into()),
+        forked_from: tags.remix_of,
+        code: code.clone(),
+    };
+    cartpng::check(&c)?;
+    let dir = std::env::temp_dir().join(format!("compacted-check-{}", uuid::Uuid::new_v4()));
+    fs::create_dir_all(dir.join("fixtures"))?;
+    for (name, text) in CHECK_FILES {
+        fs::write(dir.join(name), text)?;
+    }
+    let cart = dir.join("own.cart.js");
+    fs::write(&cart, &code)?;
+    let status = std::process::Command::new("node")
+        .arg(dir.join("check.mjs"))
+        .arg(&cart)
+        .status();
+    let _ = fs::remove_dir_all(&dir);
+    match status {
+        Ok(s) if s.success() => {
+            if tags.name.is_none() || tags.author.is_none() {
+                println!("Add // name: and // author: lines at the top before packing it.");
+            }
+            Ok(())
+        }
+        Ok(_) => Err(format!("{} failed the check; see above.", src.display()).into()),
+        Err(_) => Err("cart check needs Node.js (node on PATH). Install it from nodejs.org, or drop the packed cart on a player to try it.".into()),
     }
 }
