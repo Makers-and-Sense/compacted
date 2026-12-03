@@ -282,36 +282,50 @@ for (const [name, year] of YEARS) {
   for (const p of [...new Set(s.problems)].slice(0, 5)) fail(name, p);
   console.log(`${s.errors().length || s.problems.length ? 'x' : 'ok'} ${name}: ${count} scenes (${names.join(' ')})`);
 }
-// The default cart's sound: Arena under the opening and end, Highway under the year, no music
-// under the fine print, and an arrival effect on every page once sound is on.
+// The default cart's sound, for each soundtrack: the opening theme under the title and the end,
+// the year theme under the year, no music under the fine print, and an arrival effect on every
+// page once sound is on. Every track of every theme is 8 bars of 16 steps.
 {
-  const s = boot(SAMPLE);
-  s.step();
-  const loops = () => s.posted.filter(m => m.type === 'music');
-  const steps = bpm => Math.round(22050 * 128 * 60 / bpm / 4);
-  const arena = loops().at(-1);
-  if (loops().length !== 1 || arena.samples.length !== steps(128) || !arena.samples.some(v => Math.abs(v) > 0.1) ||
-      !arena.samples.every(v => Number.isFinite(v) && Math.abs(v) < 1) || arena.samples.at(-1) !== 0) {
-    fail('default sound', 'the title should send one audible Arena loop of 128 steps at 128 BPM');
-  }
-  if (s.posted.some(m => m.type === 'sfx')) fail('default sound', 'effects were sent before Sound was on');
-  s.fire('message', { source: s.sandbox.parent, data: { type: 'sound', on: true } });
-  const names = s.get('scenes.map(f => f.name)');
-  const want = { title: 128, end: 128, receipts: null, coverage: null };
-  for (let i = 1; i < names.length; i++) {
-    const before = s.posted.length;
-    s.key('ArrowRight');
-    const sent = s.posted.slice(before);
-    if (!sent.some(m => m.type === 'sfx')) fail('default sound', `no effect on arriving at ${names[i]}`);
-    const bpm = names[i] in want ? want[names[i]] : 152;
-    const loop = loops().at(-1);
-    if (bpm === null ? loop.samples !== null : loop.samples?.length !== steps(bpm)) {
-      fail('default sound', `${names[i]} plays the wrong music`);
+  const probe = boot(SAMPLE);
+  probe.step();
+  const tracks = probe.get('Object.keys(SOUNDTRACKS)');
+  const picked = new Set(Array.from({ length: 300 }, () => probe.get('{ const p = pickTrack(); Object.keys(SOUNDTRACKS).find(k => SOUNDTRACKS[k] === p); }')));
+  if (picked.size !== tracks.length) fail('default sound', `300 picks reached only ${[...picked].join(', ')}`);
+  for (const name of tracks) {
+    const s = boot(SAMPLE);
+    s.step();
+    const why = text => fail(`${name} soundtrack`, text);
+    for (const role of ['open', 'year']) {
+      const lengths = s.get(`SOUNDTRACKS[${JSON.stringify(name)}].${role}()[0].map(t => t.notes.length)`);
+      if (lengths.some(n => n !== 128)) why(`${role} has tracks of ${lengths.join(', ')} steps`);
     }
-    if (sent.filter(m => m.type === 'music').length > 1) fail('default sound', `${names[i]} made the music twice`);
+    s.posted.length = 0;
+    s.get(`track = SOUNDTRACKS[${JSON.stringify(name)}]; tune = undefined; theme('open');`);
+    const loops = () => s.posted.filter(m => m.type === 'music');
+    const length = role => Math.round(22050 * 128 * s.get(`track.${role}()[1]`));
+    const open = loops().at(-1);
+    if (loops().length !== 1 || open.samples.length !== length('open') || !open.samples.some(v => Math.abs(v) > 0.1) ||
+        !open.samples.every(v => Number.isFinite(v) && Math.abs(v) < 1) || open.samples.at(-1) !== 0) {
+      why('the title should send one audible loop with a quiet edge');
+    }
+    if (s.posted.some(m => m.type === 'sfx')) why('effects were sent before Sound was on');
+    s.fire('message', { source: s.sandbox.parent, data: { type: 'sound', on: true } });
+    const names = s.get('scenes.map(f => f.name)');
+    const want = { title: 'open', end: 'open', receipts: null, coverage: null };
+    for (let i = 1; i < names.length; i++) {
+      const before = s.posted.length;
+      s.key('ArrowRight');
+      const sent = s.posted.slice(before);
+      if (!sent.some(m => m.type === 'sfx')) why(`no effect on arriving at ${names[i]}`);
+      const role = names[i] in want ? want[names[i]] : 'year';
+      const loop = loops().at(-1);
+      if (role === null ? loop.samples !== null : loop.samples?.length !== length(role)) why(`${names[i]} plays the wrong music`);
+      if (role && !loop.samples.every(v => Number.isFinite(v) && Math.abs(v) < 1)) why(`${names[i]}: samples out of range`);
+      if (sent.filter(m => m.type === 'music').length > 1) why(`${names[i]} made the music twice`);
+    }
+    if (loops().length !== 4) why(`expected 4 theme changes over the sample year, saw ${loops().length}`);
+    for (const e of s.errors()) why('cart error: ' + e);
   }
-  if (loops().length !== 4) fail('default sound', `expected 4 theme changes over the sample year, saw ${loops().length}`);
-  for (const e of s.errors()) fail('default sound', 'cart error: ' + e);
 }
 {
   const s = boot(FIXTURE);

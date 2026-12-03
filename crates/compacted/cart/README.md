@@ -38,17 +38,27 @@ music([
 
 Call `music` at the top of the cart or in `_init()`. Call it again to replace the score, not on each frame. A loop can be up to 60 seconds and a `beep` or `play` up to 5; longer ones stop the cart with an error. Sound plays only after the viewer presses **Sound**, so a cart must also work silent. For a complete example, paste [Night Shift](night-shift.music.js) below an existing cart's code.
 
-The default cart has two 80s-rock themes, made by `band()` in `THEMES`, and a `SOUND` table that names the music and arrival effect of each screen:
+The default cart has five 80s-rock soundtracks in `SOUNDTRACKS`; two are holiday ones, built on public-domain carols with sleigh bells. Each time the page opens, the cart picks one at random. Each soundtrack has two themes made by `band()`: `open` for the opening and the end, and `year` for the year's screens.
+
+| Soundtrack | `open` | `year` |
+|---|---|---|
+| Arena rock | an anthem in E at 128 BPM | a road song in A at 152 BPM |
+| Metal | a half-time anthem in E minor at 112 BPM | a galloping riff with a double kick at 168 BPM |
+| Synth rock | a keyboard-stab anthem in A at 120 BPM | a driving riff in D at 144 BPM |
+| Holiday rock | God Rest Ye Merry Gentlemen as an anthem in E minor at 120 BPM | Jingle Bells in D at 160 BPM |
+| Carol metal | the Carol of the Bells ostinato over a falling bass at 132 BPM | Deck the Halls in G at 150 BPM |
+
+The `SOUND` table names the theme and the arrival effect for each screen:
 
 | Screens | Music | Effect on arriving |
 |---|---|---|
-| The title | Arena: an anthem in E at 128 BPM | none |
-| The year: months to models | Highway: a road song in A at 152 BPM | a page-turn blip |
-| Clubs, What stood out | Highway | a fanfare instead of the blip |
+| The title | `open` | none |
+| The year: months to models | `year` | a page-turn blip |
+| Clubs, What stood out | `year` | a fanfare instead of the blip |
 | Receipts, Coverage | none: the music drops out for the fine print | a page-turn blip |
-| The end | Arena again | a closing chord |
+| The end | `open` again | a closing chord |
 
-The cart calls `music` only when the theme changes, so a page turn within a phase keeps the loop going. Pressing **Sound** starts the current screen's theme; pressing it again silences the music and effects.
+To always use one soundtrack, make `pickTrack` return it. The cart calls `music` only when the theme changes, so a page turn within a phase keeps the loop going. Pressing **Sound** starts the current screen's theme; pressing it again silences the music and effects.
 
 ## `Y`, the year
 

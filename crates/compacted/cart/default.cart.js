@@ -3,8 +3,9 @@
 // Draw: cls pset pget line rect rectfill circ circfill print textw
 // Input: btn btnp (0 ← 1 → 2 ↑ 3 ↓ 4 Z 5 X)   Time: t() frame
 // Sound: beep play (once) · music(tracks, step) loops, music() stops; heard after the Sound button.
-//   Arena plays under the opening and the end, Highway under the year; the fine print drops the
-//   music. Each screen marks its arrival with an effect (SOUND, below).
+//   Each page load picks a soundtrack (SOUNDTRACKS, below): one theme under the opening and the
+//   end, one under the year; the fine print drops the music. Each screen marks its arrival with
+//   an effect (SOUND).
 
 const MON = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 const MONTH = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER',
@@ -210,28 +211,37 @@ function derive() {
 
 // ---------------------------------------------------------------- sound
 
-// Two 80s-rock themes as 8-bar loops. A part is [pitch, steps] pairs; pitch is semitones from
-// middle C, null rests. Power chords are a root and a fifth on two square voices.
+// 80s-rock themes as 8-bar loops. A part is [pitch, steps] pairs; pitch is semitones from
+// middle C, null rests. A bar of chord, bass or drums is 16 sixteenth-note steps; chord and bass
+// steps are how long each hit rings. Power chords are a root and a fifth on two square voices.
 const r = null;
 const seq = parts => parts.flatMap(([n, len]) => [n === r ? r : [n, len * 0.9], ...new Array(len - 1).fill(r)]);
 const eight = x => [x, r, x, r, x, r, x, r, x, r, x, r, x, r, x, r];
-function band(roots, lead, chord, kick, fill, bpm, loud) {
-  const bars = roots.length, hat = [0, 0.3];
+const BACKBEAT = [r, r, r, r, [0, 0.8], r, r, r, r, r, r, r, [0, 0.8], r, r, r];
+const ROLL = [r, r, r, r, [0, 0.8], r, r, r, r, r, r, r, [0, 0.5], [0, 0.5], [0, 0.5], [0, 0.5]];
+// Sleigh bells: a shaken sixteenth-note pattern on the hi-hat track.
+const SLEIGH = [[0, 0.5], [0, 0.2], [0, 0.3], [0, 0.2], [0, 0.5], [0, 0.2], [0, 0.3], [0, 0.2],
+  [0, 0.5], [0, 0.2], [0, 0.3], [0, 0.2], [0, 0.5], [0, 0.2], [0, 0.3], [0, 0.2]];
+function band({ bpm, roots, lead, chord, kick, bass = eight(0.7), snare = BACKBEAT, fill = ROLL, hat = eight([0, 0.3]), loud = 1 }) {
+  const bars = roots.length;
   const drum = (bar, last) => roots.flatMap((_, i) => (i === bars - 1 ? last : bar));
+  const voice = (gates, up) => roots.flatMap(n => gates.map(g => (g ? [n + up, g] : r)));
   return [[
     { wave: 'square', volume: 0.07 * loud, notes: seq(lead) },
-    { wave: 'square', volume: 0.028, notes: roots.flatMap(n => chord.map(g => (g ? [n + 12, g] : r))) },
-    { wave: 'square', volume: 0.022, notes: roots.flatMap(n => chord.map(g => (g ? [n + 19, g] : r))) },
-    { wave: 'triangle', volume: 0.14, notes: roots.flatMap(n => eight([n, 0.7])) },
+    { wave: 'square', volume: 0.028, notes: voice(chord, 12) },
+    { wave: 'square', volume: 0.022, notes: voice(chord, 19) },
+    { wave: 'triangle', volume: 0.14, notes: voice(bass, 0) },
     { wave: 'triangle', volume: 0.18, notes: drum(kick, kick) },
-    { wave: 'noise', volume: 0.1, notes: drum([r, r, r, r, [0, 0.8], r, r, r, r, r, r, r, [0, 0.8], r, r, r], fill) },
-    { wave: 'noise', volume: 0.04, notes: roots.flatMap(() => eight(hat)) },
+    { wave: 'noise', volume: 0.1, notes: drum(snare, fill) },
+    { wave: 'noise', volume: 0.04, notes: roots.flatMap(() => hat) },
   ], 60 / bpm / 4];
 }
-const ROLL = [r, r, r, r, [0, 0.8], r, r, r, r, r, r, r, [0, 0.5], [0, 0.5], [0, 0.5], [0, 0.5]];
-const THEMES = {
-  // An anthem in E: I, bVII, IV, I, then bVI, bVII back home. Big held chords.
-  arena: () => band([-20, -22, -15, -20, -20, -22, -24, -22], [
+
+// A soundtrack is two themes: one for the opening and the end, one under the year.
+const SOUNDTRACKS = {
+  // An anthem in E (I, bVII, IV, I, then bVI, bVII back home), then a road song in A.
+  'ARENA ROCK': {
+    open: () => band({ bpm: 128, roots: [-20, -22, -15, -20, -20, -22, -24, -22], lead: [
     [16, 3], [16, 1], [18, 2], [20, 4], [18, 2], [16, 4],
     [14, 2], [18, 2], [21, 4], [23, 2], [21, 2], [18, 4],
     [13, 3], [16, 1], [21, 4], [20, 2], [18, 2], [16, 4],
@@ -240,10 +250,10 @@ const THEMES = {
     [14, 2], [18, 2], [21, 4], [23, 2], [21, 2], [18, 4],
     [16, 2], [19, 2], [24, 4], [23, 4], [21, 4],
     [21, 2], [23, 2], [26, 4], [28, 8],
-  ], [3, r, r, 1, r, r, 2, r, 4, r, r, r, 1, r, 2, r],
-  [-29, r, r, r, r, r, r, r, -29, r, -29, r, r, r, r, r], ROLL, 128, 1),
-  // A road song in A: palm-muted eighths under a pentatonic riff, a V turnaround at the end.
-  highway: () => band([-15, -15, -19, -17, -15, -15, -22, -20], [
+    ], chord: [3, r, r, 1, r, r, 2, r, 4, r, r, r, 1, r, 2, r],
+    kick: [-29, r, r, r, r, r, r, r, -29, r, -29, r, r, r, r, r] }),
+    // Palm-muted eighths under a pentatonic riff, a V turnaround at the end.
+    year: () => band({ bpm: 152, loud: 0.85, roots: [-15, -15, -19, -17, -15, -15, -22, -20], lead: [
     [21, 2], [19, 2], [16, 2], [19, 2], [21, 4], [r, 4],
     [r, 4], [16, 2], [14, 2], [12, 2], [14, 2], [9, 4],
     [21, 4], [17, 2], [16, 2], [17, 8],
@@ -252,28 +262,134 @@ const THEMES = {
     [r, 4], [16, 2], [14, 2], [12, 2], [14, 2], [9, 4],
     [21, 2], [18, 2], [14, 4], [18, 8],
     [16, 2], [20, 2], [23, 4], [r, 8],
-  ], eight(0.5), [-29, r, r, r, r, r, -29, r, -29, r, r, r, r, r, r, r], ROLL, 152, 0.85),
+    ], chord: eight(0.5), kick: [-29, r, r, r, r, r, -29, r, -29, r, r, r, r, r, r, r] }),
+  },
+  // A half-time anthem in E minor with held chords, then a galloping riff with a double kick.
+  'METAL': {
+    open: () => band({ bpm: 112, roots: [-20, -22, -24, -22, -20, -22, -24, -25], lead: [
+      [16, 6], [19, 2], [23, 8],
+      [21, 6], [18, 2], [14, 8],
+      [19, 6], [16, 2], [12, 4], [16, 4],
+      [18, 8], [21, 8],
+      [28, 6], [26, 2], [23, 8],
+      [26, 6], [21, 2], [18, 8],
+      [24, 4], [23, 4], [19, 4], [16, 4],
+      [23, 8], [27, 4], [r, 4],
+    ], chord: [7, r, r, r, r, r, r, r, 6, r, r, r, r, r, 1, r],
+    kick: [-29, r, r, r, r, r, r, r, r, r, -29, r, r, r, r, r],
+    snare: [r, r, r, r, r, r, r, r, [0, 0.9], r, r, r, r, r, r, r],
+    fill: [r, r, r, r, r, r, r, r, [0, 0.9], r, r, r, [0, 0.5], [0, 0.5], [0, 0.5], [0, 0.5]] }),
+    year: () => band({ bpm: 168, loud: 0.85, roots: [-20, -20, -24, -22, -20, -20, -17, -22], lead: [
+      [16, 2], [19, 2], [21, 2], [23, 2], [21, 2], [19, 2], [16, 4],
+      [23, 4], [21, 2], [19, 2], [21, 4], [16, 4],
+      [19, 4], [16, 2], [12, 2], [16, 4], [19, 4],
+      [18, 4], [21, 2], [26, 2], [21, 4], [18, 4],
+      [16, 2], [19, 2], [21, 2], [23, 2], [21, 2], [19, 2], [16, 4],
+      [23, 4], [21, 2], [19, 2], [21, 4], [16, 4],
+      [19, 2], [23, 2], [26, 4], [23, 4], [19, 4],
+      [21, 2], [18, 2], [14, 4], [r, 8],
+    ], chord: [1.5, r, 0.5, 0.5, 1.5, r, 0.5, 0.5, 1.5, r, 0.5, 0.5, 1.5, r, 0.5, 0.5],
+    bass: [0.7, r, 0.4, 0.4, 0.7, r, 0.4, 0.4, 0.7, r, 0.4, 0.4, 0.7, r, 0.4, 0.4],
+    kick: eight(-29) }),
+  },
+  // A keyboard-stab anthem in A (I, V, vi, IV), then a driving road riff in D mixolydian.
+  'SYNTH ROCK': {
+    open: () => band({ bpm: 120, roots: [-15, -20, -18, -22, -15, -20, -18, -22], lead: [
+      [13, 2], [16, 2], [21, 4], [20, 2], [18, 2], [16, 4],
+      [20, 4], [16, 4], [11, 4], [16, 4],
+      [18, 2], [21, 2], [25, 4], [23, 2], [21, 2], [18, 4],
+      [21, 6], [18, 2], [14, 8],
+      [13, 2], [16, 2], [21, 4], [20, 2], [18, 2], [16, 4],
+      [20, 2], [23, 2], [28, 4], [23, 4], [20, 4],
+      [25, 4], [23, 2], [21, 2], [23, 4], [18, 4],
+      [21, 2], [18, 2], [16, 4], [r, 8],
+    ], chord: eight(1.6), kick: [-29, r, r, r, r, r, r, r, -29, r, r, r, r, r, r, r] }),
+    year: () => band({ bpm: 144, loud: 0.85, roots: [-22, -24, -17, -22, -22, -24, -17, -15], lead: [
+      [26, 2], [24, 2], [21, 2], [18, 2], [21, 4], [r, 4],
+      [24, 2], [21, 2], [19, 2], [16, 2], [19, 4], [r, 4],
+      [19, 2], [23, 2], [26, 4], [24, 2], [23, 2], [19, 4],
+      [21, 8], [18, 4], [14, 4],
+      [26, 2], [24, 2], [21, 2], [18, 2], [21, 4], [r, 4],
+      [24, 2], [21, 2], [19, 2], [16, 2], [19, 4], [r, 4],
+      [23, 2], [24, 2], [26, 4], [28, 4], [26, 4],
+      [25, 4], [28, 4], [r, 8],
+    ], chord: [2, r, 1, 2, r, 1, 2, r, 2, r, 1, 2, r, 1, 2, r],
+    kick: [-29, r, r, r, r, r, r, -29, -29, r, r, r, r, r, r, r] }),
+  },
 };
+// Holiday soundtracks: public-domain carols arranged as 80s rock, with sleigh bells.
+// God Rest Ye Merry Gentlemen as an anthem in E minor, then Jingle Bells rocked up in D.
+SOUNDTRACKS['HOLIDAY ROCK'] = {
+  open: () => band({ bpm: 120, roots: [-20, -15, -22, -25, -24, -20, -25, -20], lead: [
+    [16, 4], [16, 4], [23, 4], [23, 4],
+    [21, 4], [19, 4], [18, 4], [16, 4],
+    [14, 4], [16, 4], [18, 4], [19, 4],
+    [21, 4], [23, 12],
+    [23, 4], [24, 4], [23, 4], [21, 4],
+    [19, 4], [18, 4], [16, 4], [14, 4],
+    [19, 4], [18, 4], [16, 4], [18, 4],
+    [16, 16],
+  ], chord: [3, r, r, 1, r, r, 2, r, 4, r, r, r, 1, r, 2, r],
+  kick: [-29, r, r, r, r, r, r, r, -29, r, -29, r, r, r, r, r], hat: SLEIGH }),
+  year: () => band({ bpm: 160, loud: 0.85, roots: [-22, -22, -22, -22, -17, -22, -20, -15], lead: [
+    [18, 4], [18, 4], [18, 8],
+    [18, 4], [18, 4], [18, 8],
+    [18, 4], [21, 4], [14, 6], [16, 2],
+    [18, 16],
+    [19, 4], [19, 4], [19, 6], [19, 2],
+    [19, 4], [18, 4], [18, 4], [18, 2], [18, 2],
+    [18, 4], [16, 4], [16, 4], [18, 4],
+    [16, 8], [21, 8],
+  ], chord: eight(0.5), kick: [-29, r, r, r, r, r, -29, r, -29, r, r, r, r, r, r, r], hat: SLEIGH }),
+};
+// The Carol of the Bells ostinato in E minor over a falling bass, then Deck the Halls in G.
+SOUNDTRACKS['CAROL METAL'] = {
+  open: () => band({ bpm: 132, roots: [-20, -22, -24, -25, -20, -22, -24, -25], lead: [
+    [7, 2], [6, 2], [7, 2], [4, 2], [7, 2], [6, 2], [7, 2], [4, 2],
+    [7, 2], [6, 2], [7, 2], [4, 2], [7, 2], [6, 2], [7, 2], [4, 2],
+    [7, 2], [6, 2], [7, 2], [4, 2], [7, 2], [6, 2], [7, 2], [4, 2],
+    [7, 2], [6, 2], [7, 2], [4, 2], [7, 2], [6, 2], [7, 2], [4, 2],
+    [19, 2], [18, 2], [19, 2], [16, 2], [19, 2], [18, 2], [19, 2], [16, 2],
+    [19, 2], [18, 2], [19, 2], [16, 2], [19, 2], [18, 2], [19, 2], [16, 2],
+    [23, 2], [23, 2], [23, 2], [21, 2], [19, 2], [18, 2], [16, 4],
+    [19, 2], [18, 2], [19, 2], [16, 2], [r, 8],
+  ], chord: [7, r, r, r, r, r, r, r, 6, r, r, r, r, r, 1, r],
+  bass: [0.7, r, 0.4, 0.4, 0.7, r, 0.4, 0.4, 0.7, r, 0.4, 0.4, 0.7, r, 0.4, 0.4],
+  kick: [-29, r, r, r, r, r, r, r, -29, r, -29, r, r, r, r, r], hat: SLEIGH }),
+  year: () => band({ bpm: 150, loud: 0.85, roots: [-17, -17, -22, -17, -17, -17, -24, -22], lead: [
+    [26, 6], [24, 2], [23, 4], [21, 4],
+    [19, 4], [21, 4], [23, 4], [19, 4],
+    [21, 2], [23, 2], [24, 2], [21, 2], [23, 6], [21, 2],
+    [19, 4], [18, 4], [19, 8],
+    [26, 6], [24, 2], [23, 4], [21, 4],
+    [19, 4], [21, 4], [23, 4], [19, 4],
+    [21, 2], [23, 2], [24, 2], [21, 2], [23, 6], [21, 2],
+    [19, 4], [18, 4], [19, 8],
+  ], chord: eight(0.5), kick: [-29, r, r, r, r, r, -29, r, -29, r, r, r, r, r, r, r], hat: SLEIGH }),
+};
+// Each time the page opens, the cart picks one soundtrack at random.
+const pickTrack = () => Object.values(SOUNDTRACKS)[flr(rnd(Object.keys(SOUNDTRACKS).length))];
+let track;
 
 // Which theme plays under a screen (null: none), and the effect that marks arriving there.
-// Screens not named here are the year: Highway under them, a page-turn blip on arrival.
+// Screens not named here are the year: its theme under them, a page-turn blip on arrival.
 const SOUND = {
-  title: ['arena', () => {}],
-  clubs: ['highway', () => play([12, 16, 19, 24], 0.07, 'triangle')],
-  standouts: ['highway', () => play([9, 16, 21, [28, 3], r, r], 0.07)],
+  title: ['open', () => {}],
+  clubs: ['year', () => play([12, 16, 19, 24], 0.07, 'triangle')],
+  standouts: ['year', () => play([9, 16, 21, [28, 3], r, r], 0.07)],
   receipts: [r, turn],
   coverage: [r, turn],
-  end: ['arena', () => play([4, 11, [16, 6], r, r, r, r, r], 0.07, 'sawtooth')],
+  end: ['open', () => play([4, 11, [16, 6], r, r, r, r, r], 0.07, 'sawtooth')],
 };
 function turn() { beep(7 + (S % 12) * 2, 0.08, 'square', 0.08); }
-const soundOf = s => SOUND[s.name] || ['highway', turn];
+const soundOf = s => SOUND[s.name] || ['year', turn];
 
 let tune;
 // music() makes the whole loop, so call it only when the theme changes.
 function theme(name) {
   if (name === tune) return;
   tune = name;
-  if (name) music(...THEMES[name]()); else music();
+  if (name) music(...track[name]()); else music();
 }
 
 // ---------------------------------------------------------------- scenes
@@ -288,6 +404,7 @@ function _init() {
   const out = Array.isArray(Y.left_out) ? Y.left_out : [];
   scenes = [title, months, farther, calendar, records, written, subagents, juggle, skillset, primetime, github,
     clubs, standouts, crew, models, receipts, coverage, end].filter(s => !(s.part && out.includes(s.part)) && (!s.when || s.when()));
+  track = pickTrack();
   theme(soundOf(scenes[0])[0]);
 }
 
