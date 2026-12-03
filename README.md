@@ -24,7 +24,7 @@ Builds are for macOS, Linux and Windows on x64, and macOS and Linux on arm64. Th
 
 ## Remix the cart
 
-Your page plays your year as a cart, a tiny game anyone can remix. Ask your coding agent to make one: point it at [AGENTS.md](AGENTS.md#remixing-a-cart). It uses three commands and hands you one file, a `.cart.png` with the code inside:
+Your page plays your year as a cart, a tiny game anyone can remix. Ask your coding agent to make one: give it the [compacted-cart skill](skills/compacted-cart/SKILL.md) (`npx skills add Makers-and-Sense/compacted@compacted-cart`). It uses three commands and hands you one file, a `.cart.png` with the code inside:
 
 ```sh
 npx compacted cart new my.cart.js     # start from the default cart
