@@ -560,6 +560,18 @@ const start = config => {
   // A page served by an older instance during deploy has no Sound button yet.
   if (soundButton) soundButton.onclick = toggleSound;
   $('restart').onclick = () => { halt(); run(); };
+  // Full screen: the console alone, the screen as large as fits. Escape leaves it. Hidden where
+  // the browser cannot (iPhone Safari), and on pages served by an older player without the button.
+  const full = $('full');
+  if (full && document.fullscreenEnabled) {
+    const bezel = document.querySelector('.bezel');
+    full.hidden = false;
+    full.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : bezel.requestFullscreen()).catch(() => {});
+    document.addEventListener('fullscreenchange', () => {
+      full.textContent = document.fullscreenElement ? '⛶ Exit full screen' : '⛶ Full screen';
+      $('screen')?.focus();
+    });
+  }
   $('edit').onclick = openEditor;
   $('run').onclick = runEdited;
   $('code').addEventListener('keydown', e => {
