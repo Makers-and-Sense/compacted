@@ -95,7 +95,7 @@ dependencies = [
 
 [[package]]
 name = "compacted"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "chrono",
  "regex",
@@ -106,7 +106,7 @@ dependencies = [
 
 [[package]]
 name = "compacted-cli"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "chrono",
  "compacted",
@@ -521,7 +521,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "measures"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "chrono",
  "parsers",
@@ -610,7 +610,7 @@ dependencies = [
 
 [[package]]
 name = "parsers"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "chrono",
  "rusqlite",
