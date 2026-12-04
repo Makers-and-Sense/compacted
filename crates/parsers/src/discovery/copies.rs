@@ -8,6 +8,7 @@ impl Scratch {
     fn create(&mut self) -> io::Result<(File, PathBuf)> {
         if self.0.is_none() {
             let dir = env::temp_dir().join(format!("compacted-discovery-{}", uuid::Uuid::new_v4()));
+            #[cfg_attr(not(unix), allow(unused_mut))]
             let mut builder = fs::DirBuilder::new();
             #[cfg(unix)]
             {
