@@ -12,7 +12,8 @@ This repository is the `compacted` command-line tool and its cart player. Read [
 | `crates/measures` | Selects sessions (tools, projects, dates, explicit stores) and writes the private facts stream that `compacted` counts. Nothing from it leaves the computer. |
 | `crates/parsers` | Reads each agent's native history into sessions and turns, and finds the stores (`discovery/`). Only synthetic fixtures live in `tests/fixtures`. |
 | `npm/` | The `compacted` npm launcher and `build.mjs`, which packs release binaries into the npm packages. |
-| `.github/workflows` | `ci.yml` (format, lint, test, carts) and `release.yml` (binaries, GitHub release, npm on a `vX.Y.Z` tag). |
+| `.github/workflows` | `ci.yml` (format, lint, test, carts) and `release.yml` (build and test on every platform, by hand; it publishes nothing). |
+| `scripts/release.sh` | Releases from a Mac: checks, five binaries (zig for Linux and Windows), tag, GitHub release, npm with the token in `~/.npmrc`. Bump the workspace version in `Cargo.toml` first. |
 
 Keep the public API of the `compacted` library and the `compacted.year/1` schema stable: fields are only ever added. compacted.dev renders published years with the same library and plays carts on the same schema.
 

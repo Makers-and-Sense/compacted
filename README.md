@@ -128,6 +128,7 @@ You need Rust (the version in `rust-toolchain.toml` installs itself through rust
 
 ```sh
 cargo build --release                       # target/release/compacted
+scripts/release.sh 0.1.5                    # maintainers: release from a Mac (see the script's header)
 cargo test --workspace
 node crates/compacted/cart/check.mjs
 ```
