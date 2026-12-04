@@ -75,7 +75,7 @@ fn claude_keep_days() -> Option<u64> {
     serde_json::from_slice::<Value>(&text).ok()?["cleanupPeriodDays"].as_u64()
 }
 
-const USAGE: &str = "Usage: compacted [SELECTION.json] [NEW-COMPACTED.html] [--year YYYY] [--github USERNAME]... [--no-git] [--exclude-tool NAME] [--exclude-project DIR]
+const USAGE: &str = "Usage: compacted [SELECTION.json] [NEW-COMPACTED.html] [--year YYYY] [--github USERNAME]... [--no-git] [--exclude-tool NAME] [--exclude-project DIR] [--yolo]
        compacted publish|edit COMPACTED.html [--site URL] [--no-open] [--yes] [--leave-out PARTS]
        compacted register COMPACTED.html [--site URL] [--yes] [--no-open]
        compacted cart new NEW.cart.js [--name NAME] [--author AUTHOR]
@@ -87,6 +87,9 @@ const USAGE: &str = "Usage: compacted [SELECTION.json] [NEW-COMPACTED.html] [--y
   your year as a cart on a little game console, playable offline, with the real numbers beside it.
   Without a file name, in a terminal, it explains each step first, writes compacted-YEAR.html
   here, opens it, and offers to share it; you can stop at any step.
+  --yolo skips every question: it writes the page, sends all of it to compacted.dev (or
+  COMPACTED_SITE) as a draft and opens the link, which publishes it once you are signed in with
+  GitHub, after a three-second countdown you can stop, and shows the share buttons.
   --github reads the public contribution calendar for that account; repeat it for more accounts
   (say a personal and a work one), whose days are added together. With GITHUB_TOKEN set, it also
   reads public commit, pull request and repository totals.
@@ -127,12 +130,13 @@ fn run(args: &[OsString]) -> Result<()> {
         }
     }
     let (mut tools, mut projects) = (BTreeSet::new(), BTreeSet::new());
-    let (mut year, mut github, mut use_git) = (None, Vec::<String>::new(), true);
+    let (mut year, mut github, mut use_git, mut yolo) = (None, Vec::<String>::new(), true, false);
     let mut positional = Vec::new();
     let mut it = args.iter();
     while let Some(arg) = it.next() {
         match arg.to_str() {
             Some("--no-git") => use_git = false,
+            Some("--yolo") => yolo = true,
             Some("--help") => {
                 println!("{USAGE}");
                 return Ok(());
@@ -188,7 +192,7 @@ fn run(args: &[OsString]) -> Result<()> {
         .into());
     }
     let interactive = io::stdin().is_terminal() && io::stdout().is_terminal();
-    let guided = !chosen && interactive;
+    let guided = !chosen && interactive && !yolo;
     if guided {
         print!("{}", intro(year, &output.to_string_lossy()));
         if !ask("Start? [Y/n] ", true)? {
@@ -380,6 +384,17 @@ fn run(args: &[OsString]) -> Result<()> {
         "Saved your Compacted {year} to {}. It stays on this computer unless you share it.",
         output.to_string_lossy()
     );
+    if yolo {
+        let site = site(None);
+        print!("{}", summary(&published, &site));
+        // The marker after the token tells the claim page to publish without asking.
+        let url = upload(&published, &compacted::edits::Edits::default(), &site)? + "&publish";
+        println!(
+            "Sent. Sign in with GitHub and it publishes (you can stop it during a short countdown): {url}"
+        );
+        let _ = open(OsStr::new(&url));
+        return Ok(());
+    }
     if !guided {
         println!(
             "To edit and share it on compacted.dev: compacted publish {}",
@@ -472,7 +487,8 @@ It does not read your code or project files, run your commands, call an AI model
 anything to compacted.dev unless you agree in step 3.
 
 Options for another run: --github NAME (repeat for more accounts), --no-git, --year YYYY,
---exclude-tool NAME, --exclude-project DIR. See compacted --help.
+--exclude-tool NAME, --exclude-project DIR, and --yolo to skip every question and publish
+straight away. See compacted --help.
 
 ",
         art(Art::Mug)

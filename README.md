@@ -78,6 +78,7 @@ The page holds raw skill names, including private ones, and the names of your ag
 
 ```sh
 compacted                                   # explains each step, writes compacted-YEAR.html here, opens it
+compacted --yolo                            # no questions: write it, publish it, open the share buttons
 compacted my-year.html --year 2026          # write this file, for this calendar year (UTC)
 compacted publish my-year.html              # edit it on this computer, then send it to compacted.dev
 compacted register my-year.html             # register its sessions on compacted.dev
@@ -86,6 +87,8 @@ compacted --version
 ```
 
 Without a file name, in a terminal, `compacted` explains each step, asks before it starts, asks for GitHub accounts, and after it writes the page asks whether to publish and whether to register. Each answer defaults to no except the first. You can stop at any step.
+
+`--yolo` asks nothing. It writes the page, sends all of it to compacted.dev as a draft (nothing left out, no introduction) and opens the link. Once you are signed in with GitHub there, the page publishes with the default cart after a three-second countdown you can stop, and the share buttons appear. It still reads Git and takes the other options below; add `--github NAME` for your calendar. Signing in is the one step it cannot skip; if you are already signed in, there is nothing to click.
 
 To make a page with less in it:
 
@@ -104,7 +107,7 @@ Both take `--site URL` (or `COMPACTED_SITE`) to use another server than `https:/
 
 ## Privacy
 
-Nothing leaves your computer unless you run `publish` or `register` and agree.
+Nothing leaves your computer unless you run `publish` or `register` and agree, or run `compacted --yolo`, which publishes.
 
 - **`publish`** sends the year as the page shows it, less the parts you left out: the numbers on the page, the names of your agents, and (unless left out) skill names, model names, the GitHub calendar, when sessions overlapped, prompts by hour of the week, lines by file type and subagent use. It goes to compacted.dev as a private draft that only you can open. It never sends prompts, transcripts, code, file paths or project names, and never the registration record.
 - **`register`** sends the year's counts (sessions, prompts, tokens, active days, agents, counts by month and hour of the week, session-size and length histograms, line, commit and push counts) and one fingerprint per session: a SHA-256 of the agent, session ID and first timestamp, cut to 128 bits. It sends no skill, project, file or model names, prompts, transcripts, session IDs or times. compacted.dev records that your GitHub account registered these sessions first and adds your counts to aggregate statistics. It does not prove you did the work.

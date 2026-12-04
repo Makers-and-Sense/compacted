@@ -659,6 +659,42 @@ fn compacted_registers_sessions_only_on_request_and_never_with_a_draft() {
     assert!(head.starts_with("POST /api/drafts "));
     assert!(!body.contains("compacted-stats") && !body.contains("fingerprints"));
 
+    // --yolo asks nothing: it writes the page, sends it (without the record) and prints a link
+    // that tells the claim page to publish. An empty PATH keeps it from opening a browser.
+    let (site, got) = stub_site(
+        "201 Created",
+        r#"{"claim_url":"http://site.test/claim#abc"}"#,
+    );
+    let out = Command::new(env!("CARGO_BIN_EXE_compacted"))
+        .current_dir(&home.0)
+        .args(["y.html", "--year", "2026", "--no-git", "--yolo"])
+        .env("HOME", &home.0)
+        .env("USERPROFILE", &home.0)
+        .env("PATH", "")
+        .env("COMPACTED_SITE", &site)
+        .env_remove("PI_CODING_AGENT_DIR")
+        .env_remove("CLAUDE_CONFIG_DIR")
+        .env_remove("CODEX_HOME")
+        .env_remove("XDG_DATA_HOME")
+        .output()
+        .unwrap();
+    let said = String::from_utf8_lossy(&out.stdout);
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    assert!(home.0.join("y.html").is_file());
+    assert!(
+        said.contains("http://site.test/claim#abc&publish"),
+        "{said}"
+    );
+    let (head, body) = got.join().unwrap();
+    let body = String::from_utf8(body).unwrap();
+    assert!(head.starts_with("POST /api/drafts "));
+    assert!(body.contains(r#""year":"2026""#) || body.contains(r#""year":2026"#));
+    assert!(!body.contains("compacted-stats") && !body.contains("fingerprints"));
+
     // Without a terminal, register needs --yes and sends nothing otherwise.
     let quiet = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
     quiet.set_nonblocking(true).unwrap();
